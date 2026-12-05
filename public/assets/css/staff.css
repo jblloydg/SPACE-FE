@@ -1,0 +1,80 @@
+/*
+ * SPACE — staff.css  (owner: FE-2)
+ * Styles for the staff pages and FE-2's shared components (tables, timetable, lock indicator).
+ * PLACEHOLDER LOOK: colours, fonts and spacing will come from FE-1's design system.
+ * When FE-1's theme file exists, load it BEFORE this file and delete the :root block below.
+ * Sizes are relative (rem / % / fr) so pages work on phones and desktops.
+ */
+:root {
+  --space-sidebar: 15rem;
+  --space-surface: #ffffff;
+  --space-bg: #f5f6f8;
+  --space-line: #dee2e6;
+  --space-muted: #6c757d;
+  --space-lec: #e7f0fc;
+  --space-lab: #fff1e6;
+}
+[data-bs-theme="dark"] {
+  --space-surface: #1f2328;
+  --space-bg: #15181c;
+  --space-line: #343a40;
+  --space-muted: #9aa1a8;
+  --space-lec: #1c2d44;
+  --space-lab: #3a2a1c;
+}
+
+body { background: var(--space-bg); }
+
+/* ---- shell ---- */
+.space-shell { display: flex; min-height: 100vh; }
+.space-sidebar { width: var(--space-sidebar); flex-shrink: 0; background: var(--space-surface); border-right: 1px solid var(--space-line); }
+.space-sidebar .nav-link { color: inherit; border-radius: .375rem; padding: .4rem .75rem; font-size: .925rem; }
+.space-sidebar .nav-link.active { background: var(--bs-primary); color: #fff; }
+.space-sidebar .space-nav-group { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--space-muted); margin: 1rem .75rem .25rem; }
+.space-main { flex: 1; min-width: 0; }
+.space-topbar { background: var(--space-surface); border-bottom: 1px solid var(--space-line); }
+.space-content { padding: 1.25rem; max-width: 90rem; }
+@media (max-width: 991.98px) {
+  .space-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 1045; transform: translateX(-100%); transition: transform .2s; }
+  .space-sidebar.show { transform: none; box-shadow: 0 0 2rem rgba(0,0,0,.2); }
+  .space-content { padding: .75rem; }
+}
+
+/* ---- generic ---- */
+.card { border-color: var(--space-line); }
+.space-state { padding: 2rem 1rem; text-align: center; }
+.space-search { max-width: 18rem; }
+.space-sortable { cursor: pointer; white-space: nowrap; }
+.space-sortable::after { content: " \2195"; color: var(--space-muted); font-size: .8em; }
+.space-badge { font-weight: 600; letter-spacing: .01em; }
+.space-kpi .display-6 { font-weight: 600; }
+.space-chart { position: relative; height: 16rem; }
+
+/* ---- timetable grid ---- */
+.space-tt { border: 1px solid var(--space-line); border-radius: .5rem; background: var(--space-surface); overflow-x: auto; }
+.space-tt-head, .space-tt-body { display: grid; grid-template-columns: 4.5rem repeat(var(--tt-cols), minmax(7.5rem, 1fr)); min-width: calc(4.5rem + var(--tt-cols) * 7.5rem); }
+.space-tt-head > div { padding: .5rem; font-weight: 600; text-align: center; border-bottom: 1px solid var(--space-line); }
+.space-tt-body { height: 42rem; position: relative; }
+.space-tt-hours, .space-tt-col { position: relative; border-right: 1px solid var(--space-line); }
+.space-tt-hours > div { position: absolute; right: .4rem; font-size: .7rem; color: var(--space-muted); transform: translateY(-50%); }
+.space-tt-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--space-line); }
+.space-tt-entry {
+  position: absolute; left: 3px; right: 3px; overflow: hidden; text-align: left; font-size: .75rem; line-height: 1.25;
+  padding: .3rem .4rem; border: 0; border-left: 4px solid var(--bs-primary); border-radius: 4px; background: var(--space-lec); color: inherit;
+}
+.space-tt-entry.is-lab { border-left-color: #f47230; background: var(--space-lab); }
+.space-tt-entry.is-released, .space-tt-row.is-released { opacity: .65; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(0,0,0,.05) 6px 12px); }
+.space-tt-entry:hover, .space-tt-entry:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 1px; }
+.space-tt-title { font-weight: 600; }
+.space-tt-meta { color: var(--space-muted); }
+.space-tt-note { font-style: italic; }
+
+/* ---- roll call ---- */
+.space-rollcall .btn-check + .btn { min-width: 4.5rem; }
+
+/* ---- overwrite chain ---- */
+.space-chain { list-style: none; padding: 0; margin: 0; }
+.space-chain li { position: relative; padding: 0 0 .75rem 1.5rem; }
+.space-chain li::before { content: ""; position: absolute; left: .35rem; top: .4rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--bs-primary); }
+.space-chain li:not(:last-child)::after { content: ""; position: absolute; left: .6rem; top: 1rem; bottom: 0; border-left: 2px solid var(--space-line); }
+.space-chain li.is-original::before { background: var(--space-muted); }
