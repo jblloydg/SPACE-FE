@@ -6,6 +6,7 @@ namespace App\Controllers\Web;
 
 use App\Core\Auth;
 use App\Core\Controller;
+use App\Core\Csrf;
 use App\Core\Database;
 use App\Core\Response;
 use App\Core\Session;
@@ -37,6 +38,10 @@ final class ProfileController extends Controller
         $values = array_merge($user->row, $user->studentProfile ?? [], $progress['data'] ?? []);
 
         View::render('profile/form', [
+            'user'        => $user,          // layout/app.php renders the app frame
+            'area'        => 'app',
+            'page'        => 'profile',
+            'csrfToken'   => Csrf::token(),
             'step'        => $step,
             'isStudent'   => $isStudent,
             'values'      => $values,
@@ -46,7 +51,7 @@ final class ProfileController extends Controller
             'suffixes'    => ProfileService::SUFFIXES,
             'example'     => SettingsService::get('student_id_example'),
             'preElectives'=> Database::getInstance()->fetchAll('SELECT id, code, name FROM pre_electives WHERE is_active = 1 ORDER BY code'),
-        ]);
+        ], 'layout/app');
         Session::remove('_errors');
     }
 

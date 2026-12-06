@@ -30,7 +30,7 @@ final class AuthController extends Controller
             'devLogin'   => self::devLoginEnabled(),
             'domain'     => Env::get('SCHOOL_EMAIL_DOMAIN'),
             'captchaKey' => Adapters::captcha()->siteKey(), // null with the fake driver: no widget
-        ]);
+        ], 'layout/auth');
     }
 
     /** GET /auth/google?remember=1 -> redirect to Google. */
