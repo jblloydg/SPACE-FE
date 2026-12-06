@@ -1,35 +1,96 @@
-<?php use App\Core\Cookie; ?>
+<?php
+/**
+ * SPACE — simple layout (owner: FE-1).
+ * ------------------------------------------------------------------
+ * Used by the pages that are NOT inside the app shell:
+ *   /login (auth/login.php), /profile (profile/form.php), /demo/state (demo/state.php).
+ * Same look as layout/app.php (header, campus photo, woven stripe), but without
+ * menus, because the user is not logged in yet or has not finished the profile.
+ *
+ * The plain classes the older views use (.card, .row, .btn, .muted, .err, bare
+ * inputs/buttons/tables) are styled at the bottom of app.css (".sp-simple"),
+ * so /demo/state keeps working without editing it.
+ */
+
+use App\Core\Cookie;
+
+$publicDir = __DIR__ . '/../../../public';
+$asset = static function (string $path) use ($publicDir): string {
+    $file = $publicDir . '/assets/' . $path;
+    return url('/assets/' . $path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+};
+$logoFile  = is_file("$publicDir/assets/img/space-logo.png") ? 'img/space-logo.png' : null;
+$photoFile = is_file("$publicDir/assets/img/campus.jpg") ? 'img/campus.jpg' : null;
+$theme     = Cookie::getTheme();
+$flash     = $flash ?? [];
+// The login page has its own full-screen design (no header). AuthController::loginPage()
+// is the only page that passes $devLogin, so that is how this layout knows it is the login page.
+$isLogin   = isset($devLogin);
+?>
 <!DOCTYPE html>
-<html lang="en" data-theme="<?= e(Cookie::getTheme()) ?>">
+<html lang="en" data-theme="<?= e($theme) ?>">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SPACE</title>
-    <style>
-        :root { --bg:#f6f7f9; --card:#fff; --text:#1d232b; --muted:#5b6573; --line:#dfe3e8; --accent:#1f5fbf; --ok:#1d7a46; --err:#b42318; }
-        [data-theme="dark"] { --bg:#14181d; --card:#1d232b; --text:#e8ecf1; --muted:#9aa5b1; --line:#2e3640; --accent:#6aa0ff; }
-        * { box-sizing: border-box; }
-        body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
-        main { max-width: 860px; margin: 32px auto; padding: 0 16px; }
-        .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px 24px; margin-bottom:16px; }
-        h1 { font-size: 22px; margin: 0 0 12px; } h2 { font-size: 17px; margin: 0 0 10px; }
-        label { display:block; margin:10px 0 4px; font-weight:600; }
-        input, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--text); }
-        input[type=checkbox] { width:auto; }
-        button, .btn { display:inline-block; padding:9px 16px; border:0; border-radius:6px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; text-decoration:none; }
-        .muted { color:var(--muted); } .err { color:var(--err); font-size:13px; }
-        .flash-success { color:var(--ok); } .flash-error { color:var(--err); }
-        table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-        code { font-size:13px; word-break:break-all; }
-        .row { display:flex; gap:12px; } .row > * { flex:1; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title><?= e($pageTitle ?? 'SPACE') ?></title>
+    <script>
+        (function () {
+            var t = document.documentElement.getAttribute('data-theme');
+            if (t !== 'light' && t !== 'dark') {
+                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-bs-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="<?= e($asset('vendor/bootstrap/css/bootstrap.min.css')) ?>">
+    <link rel="stylesheet" href="<?= e($asset('vendor/bootstrap-icons/bootstrap-icons.min.css')) ?>">
+    <link rel="stylesheet" href="<?= e($asset('css/theme.css')) ?>">
+    <link rel="stylesheet" href="<?= e($asset('css/app.css')) ?>">
 </head>
-<body>
-<main>
-    <?php foreach (($flash ?? []) as $type => $messages): foreach ($messages as $m): ?>
-        <div class="card flash-<?= e($type) ?>"><?= e($m) ?></div>
+<?php if ($isLogin): ?>
+<body class="sp-app sp-login-page">
+<main id="main">
+    <?php foreach ($flash as $type => $messages): foreach ((array) $messages as $m): ?>
+        <?php $kind = ['error' => 'danger', 'success' => 'success', 'warning' => 'warning'][$type] ?? 'info'; ?>
+        <div class="alert alert-<?= e($kind) ?> sp-login-flash" role="<?= $kind === 'danger' ? 'alert' : 'status' ?>"><?= e($m) ?></div>
     <?php endforeach; endforeach; ?>
     <?= $content ?>
 </main>
+</body>
+</html>
+<?php return; endif; ?>
+<body class="sp-app is-student sp-simple">
+<a class="sp-skip" href="#main">Skip to content</a>
+<div class="sp-page">
+    <header class="sp-header">
+        <?php if ($photoFile): ?>
+            <div class="sp-header-photo" style="background-image: url('<?= e($asset($photoFile)) ?>')" aria-hidden="true"></div>
+        <?php endif; ?>
+        <div class="sp-header-inner">
+            <a class="sp-brand" href="<?= e(url('/')) ?>">
+                <?php if ($logoFile): ?>
+                    <img class="sp-logo" src="<?= e($asset($logoFile)) ?>" alt="IT Program, FaCET DOrSU logo">
+                <?php else: ?>
+                    <span class="sp-logo sp-logo-fallback" aria-hidden="true">IT</span>
+                <?php endif; ?>
+                <span class="sp-brand-text">
+                    <span class="sp-brand-name">SPACE</span>
+                    <span class="sp-brand-panel">Information Technology Program</span>
+                    <span class="sp-brand-sub">FaCET · DOrSU</span>
+                </span>
+            </a>
+        </div>
+    </header>
+    <div class="sp-stripe" aria-hidden="true"></div>
+
+    <main id="main" class="sp-main" tabindex="-1">
+        <?php foreach ($flash as $type => $messages): foreach ((array) $messages as $m): ?>
+            <?php $kind = ['error' => 'danger', 'success' => 'success', 'warning' => 'warning'][$type] ?? 'info'; ?>
+            <div class="alert alert-<?= e($kind) ?> sp-flash" role="<?= $kind === 'danger' ? 'alert' : 'status' ?>"><?= e($m) ?></div>
+        <?php endforeach; endforeach; ?>
+
+        <?= $content ?>
+    </main>
+</div>
 </body>
 </html>

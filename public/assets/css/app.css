@@ -335,129 +335,125 @@
 .sp-empty strong { display: block; color: var(--sp-ink); margin-bottom: 0.25rem; }
 .sp-loading { display: flex; align-items: center; gap: 0.5rem; color: var(--sp-faint); padding: 1rem 0; }
 
-/* =================== 6. Signed-out pages (login) ===================
- * The team's design: one charcoal card over the campus photo, a woven
- * stripe on top, the SPACE wordmark and an orange main button.
- * Owner: FE-1. Used by app/Views/layout/auth.php + auth/login.php.
- * The card keeps #333333 in both themes (the design is always dark).
- */
-.sp-auth-page {
-  min-height: 100vh;
-  display: flex; align-items: center; justify-content: center;
-  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem);
-  background: #1f1d1a; color: #fff;
-  position: relative; overflow-x: hidden;
-}
-.sp-auth-photo {
-  position: fixed; inset: 0; background-size: cover;
-  /* Lower % = show more of the TOP of the photo. 30% frames the monument. */
-  background-position: center var(--sp-auth-photo-y, 30%);
-  background-repeat: no-repeat; background-color: #1f1d1a;
-  /* Tame the bright sky/building so the photo never looks washed-out or white. */
-  filter: brightness(0.84) contrast(1.1) saturate(1.08);
-  pointer-events: none;
-}
-.sp-auth-photo::after { /* veil so the bright sky never reads as white */
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(24, 22, 19, 0.42) 0%, rgba(24, 22, 19, 0.72) 100%);
-}
-.sp-auth-wrap { position: relative; z-index: 1; width: 100%; max-width: 26rem; }
+/* =================== 3. Simple layout pages (layout/main.php): login, profile, /demo/state =================== */
+.sp-simple .sp-main { max-width: 64rem; }
 
-.sp-auth-card {
-  position: relative; overflow: hidden;
-  background: #333333; color: #fff;
-  border-radius: var(--sp-radius-lg);
-  padding: 2.25rem 1.75rem 1.75rem;
-  box-shadow: 0 1.75rem 4rem rgba(0, 0, 0, 0.45);
-  display: flex; flex-direction: column; gap: 1.25rem;
+/* Login (team's login design): full-screen campus photo, two logos, dark card */
+.sp-login-page { min-height: 100vh; min-height: 100dvh; background: #e9e4dc; }
+.sp-login-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; /* decoration only: never blocks clicks */
+  background-size: cover; background-position: center 35%;
+  filter: blur(1px);
 }
-.sp-auth-stripe { /* the woven stripe from the header, now on the card */
-  position: absolute; inset: 0 0 auto 0; height: 0.5rem;
-  background: repeating-linear-gradient(90deg,
-    var(--sp-orange) 0 1.75rem, var(--sp-navy) 1.75rem 2.5rem, var(--sp-cream) 2.5rem 4rem,
-    var(--sp-orange) 4rem 4.75rem, #333 4.75rem 5.25rem);
+.sp-login-bg::after {             /* light wash so the card stands out, like the design */
+  content: ""; position: absolute; inset: 0; background: rgba(245, 241, 234, 0.55);
 }
+.sp-login-page main {
+  position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 1.5rem 1rem;
+}
+.sp-login-flash { width: min(26rem, 100%); margin-bottom: 1rem; position: relative; z-index: 1; }
+.sp-login-wrap { position: relative; z-index: 1; width: min(26rem, 100%); display: flex; flex-direction: column; align-items: center; }
+.sp-login-logos { display: flex; gap: 1rem; margin-bottom: -0.5rem; position: relative; z-index: 2; }
+.sp-login-logos img {
+  width: 4.75rem; height: 4.75rem; border-radius: 50%; object-fit: cover;
+  background: #fff; border: 3px solid #fff; box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.25);
+}
+.sp-login-card {
+  width: 100%; margin-top: 1.25rem; border-radius: 1.25rem; overflow: hidden;
+  background: #333333; color: #f2f2f2; box-shadow: 0 1.25rem 3rem rgba(30, 30, 30, 0.35);
+}
+.sp-login-card .sp-stripe { height: 0.5rem; }
+.sp-login-body { padding: 1.5rem 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.sp-login-body h1 { color: #fff; text-align: center; margin: 0; font-size: 1.75rem; }
+.sp-login-sub { text-align: center; margin: -0.875rem 0 0; color: #d6d6d6; font-size: 0.875rem; }
+.sp-login-sub span { color: var(--sp-orange); font-weight: 700; }
+.sp-login-form { display: flex; flex-direction: column; gap: 0.875rem; }
+/* Fields with an icon on the left (and an optional "Show" button on the right) */
+.sp-input-icon { position: relative; }
+.sp-input-icon > .bi {
+  position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%);
+  color: #9a9a9a; pointer-events: none;
+}
+.sp-input-icon .form-control { padding-left: 2.5rem; background-color: #2a2a2a; border-color: #4a4a4a; color: #f2f2f2; }
+.sp-input-icon .form-control::placeholder { color: #8a8a8a; }
+.sp-input-icon .form-control:has(+ .sp-input-btn) { padding-right: 4rem; }
+.sp-input-btn, .sp-link-btn {
+  border: 0; background: none; padding: 0; color: var(--sp-orange); font-weight: 700; font-size: 0.8125rem;
+}
+.sp-input-btn { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); min-height: 2.25rem; padding: 0 0.5rem; }
+.sp-login-card .form-label { color: #f2f2f2; font-size: 0.8125rem; font-weight: 600; }
+.sp-login-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.sp-link-btn { min-height: 2.25rem; }
+.sp-link-btn:hover, .sp-input-btn:hover { color: var(--sp-peach); }
+.sp-login-note {
+  margin: 0; padding: 0.625rem 0.75rem; border-radius: var(--sp-radius-sm);
+  background: rgba(244, 121, 32, 0.12); border: 1px solid rgba(244, 121, 32, 0.35);
+  color: #f2f2f2; font-size: 0.8125rem;
+}
+.sp-login-main {
+  min-height: 3rem; font-size: 0.9375rem; font-weight: 700;
+  box-shadow: 0 0.5rem 1.25rem rgba(244, 121, 32, 0.35);
+}
+.sp-login-or {
+  display: flex; align-items: center; gap: 0.75rem; margin: -0.25rem 0;
+  color: #9a9a9a; font-size: 0.75rem; font-weight: 700;
+}
+.sp-login-or::before, .sp-login-or::after { content: ""; flex: 1; height: 1px; background: #4a4a4a; }
+.sp-login-google {
+  min-height: 3rem; font-size: 0.9375rem; font-weight: 700;
+  background: #2a2a2a; color: #f2f2f2; border: 1px solid #5c5c5c;
+}
+.sp-login-google:hover { background: #3a3a3a; color: #fff; border-color: #6b6b6b; }
+.sp-login-card .form-check-label { color: #f2f2f2; font-size: 0.875rem; }
+.sp-login-card .form-check-input { background-color: #fff; border-color: #fff; }
+.sp-login-card .form-check-input:checked { background-color: var(--sp-orange); border-color: var(--sp-orange); }
+.sp-login-hint { margin: 0; font-size: 0.8125rem; color: #bdbdbd; }
+.sp-login-hint strong { color: #fff; }
+.sp-login-foot { margin: 0; text-align: center; font-size: 0.8125rem; color: #bdbdbd; }
+.sp-login-foot span { color: var(--sp-peach); font-weight: 600; }
 
-/* Brand block at the top of the card */
-.sp-auth-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.375rem; }
-.sp-auth-logo {
-  width: 4.25rem; height: 4.25rem; border-radius: 50%; object-fit: cover;
-  background: #fff; border: 3px solid #fff; margin-bottom: 0.25rem;
+/* Local test login, tucked under the card */
+.sp-login-dev {
+  width: 100%; margin-top: 1rem; border-radius: var(--sp-radius);
+  background: rgba(51, 51, 51, 0.92); color: #f2f2f2; border: 1px dashed #6b6b6b;
 }
-.sp-auth-title {
-  font-family: var(--sp-font-display); font-size: 2rem; font-weight: 700;
-  letter-spacing: 0.02em; line-height: 1.1; margin: 0; color: #fff;
+.sp-login-dev summary {
+  display: flex; align-items: center; gap: 0.5rem; min-height: var(--sp-tap); padding: 0 1rem;
+  cursor: pointer; font-size: 0.875rem; font-weight: 600; color: #d6d6d6;
 }
-.sp-auth-sub {
-  margin: 0; font-size: 0.6875rem; font-weight: 600;
-  letter-spacing: 0.12em; text-transform: uppercase; color: var(--sp-peach);
-}
-.sp-auth-lead { margin: 0.25rem 0 0; font-size: 0.875rem; line-height: 1.45; color: #d5d5d5; }
+.sp-login-dev[open] summary { border-bottom: 1px solid #4a4a4a; }
+.sp-login-dev form { padding: 1rem; }
+.sp-login-dev .form-label, .sp-login-dev .form-check-label { color: #d6d6d6; }
+.sp-login-dev .form-check-input { background-color: #fff; }
 
-/* Forms inside the dark card */
-.sp-auth-form { display: flex; flex-direction: column; gap: 0.875rem; }
-.sp-auth-card .form-label { color: #cfcfcf; }
-.sp-auth-card .form-control, .sp-auth-card .form-select {
-  background-color: #2a2a2a; border-color: #575757; color: #fff;
+/* Older plain views inside .card (e.g. /demo/state, the session and cookie demo) */
+.sp-simple .card {
+  background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: var(--sp-radius);
+  padding: 1.25rem; margin-bottom: 1rem; box-shadow: none;
 }
-.sp-auth-card .form-control::placeholder { color: #9a9a9a; }
-.sp-auth-card .form-control:focus, .sp-auth-card .form-select:focus {
-  background-color: #2a2a2a; color: #fff; border-color: var(--sp-orange);
+.sp-simple .card h1 { font-size: 1.75rem; margin: 0 0 0.5rem; }
+.sp-simple .card h2 { margin: 0 0 0.75rem; }
+.sp-simple .card .muted { color: var(--sp-muted); }
+.sp-simple .card .row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 0.75rem; }
+.sp-simple .card .row > * { flex: 1 1 12rem; width: auto; padding: 0; margin: 0; }
+.sp-simple .card label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--sp-muted); margin-bottom: 0.375rem; }
+.sp-simple .card input:not([type=checkbox]), .sp-simple .card select {
+  width: 100%; min-height: var(--sp-tap); padding: 0 0.75rem; border-radius: var(--sp-radius-sm);
+  border: 1px solid var(--sp-line-strong); background: var(--sp-surface); color: var(--sp-ink); font-size: 0.875rem;
 }
-.sp-auth-card .form-check-input { background-color: #2a2a2a; border-color: #5a5a5a; }
-.sp-auth-card .form-check-input:checked { background-color: var(--sp-orange); border-color: var(--sp-orange); }
-.sp-auth-remember { font-size: 0.875rem; }
-.sp-auth-remember .form-check-label { color: #e6e6e6; }
-.sp-auth-card .g-recaptcha { transform-origin: left top; }
+.sp-simple .card button, .sp-simple .card .btn {
+  min-height: var(--sp-tap); padding: 0 1rem; border-radius: var(--sp-radius-sm); border: 1px solid var(--sp-charcoal);
+  background: var(--sp-charcoal); color: #fff; font-weight: 600; font-size: 0.875rem; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; margin: 0 0.25rem 0.25rem 0;
+}
+.sp-simple .card table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.sp-simple .card th, .sp-simple .card td { text-align: left; padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--sp-line-soft); vertical-align: top; }
+.sp-simple .card code { font-size: 0.8125rem; word-break: break-all; color: var(--sp-ink); }
+.sp-simple .err { color: var(--sp-danger); font-size: 0.8125rem; }
 
-.sp-auth-primary { width: 100%; }
-.sp-auth-secondary {
-  width: 100%; background: transparent; border: 1px solid #6a6a6a; color: #fff;
-}
-.sp-auth-secondary:hover, .sp-auth-secondary:focus-visible {
-  background: rgba(255, 255, 255, 0.08); border-color: #8a8a8a; color: #fff;
-}
-.sp-auth-note { margin: 0; font-size: 0.8125rem; color: #a9a9a9; text-align: center; }
-.sp-auth-note strong { color: #fff; font-weight: 600; }
-
-/* "Sign in" heading inside the card */
-.sp-auth-form-head { display: flex; flex-direction: column; gap: 0.125rem; }
-.sp-auth-form-title { margin: 0; font-size: 1.125rem; font-weight: 700; color: #fff; }
-.sp-auth-form-sub { margin: 0; font-size: 0.8125rem; color: #a9a9a9; }
-
-/* "or" divider between the password form and the Google button */
-.sp-auth-divider {
-  display: flex; align-items: center; gap: 0.75rem;
-  color: #8a8a8a; font-size: 0.6875rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.1em;
-}
-.sp-auth-divider::before, .sp-auth-divider::after {
-  content: ""; flex: 1 1 auto; height: 1px; background: #4a4a4a;
-}
-
-/* "Make an account" link under the sign-in options */
-.sp-auth-signup { margin: 0; text-align: center; font-size: 0.8125rem; color: #a9a9a9; }
-.sp-auth-signup a { color: var(--sp-orange); font-weight: 600; text-decoration: none; }
-.sp-auth-signup a:hover, .sp-auth-signup a:focus-visible { color: #ffb27a; text-decoration: underline; }
-
-/* Local test login (dev only) */
-.sp-auth-dev {
-  display: flex; flex-direction: column; gap: 0.75rem;
-  padding: 1rem; border: 1px dashed #565656; border-radius: var(--sp-radius-sm);
-  background: rgba(255, 255, 255, 0.03);
-}
-.sp-auth-dev-title {
-  margin: 0; font-size: 0.8125rem; font-weight: 700; color: #fff;
-  letter-spacing: 0.08em; text-transform: uppercase;
-}
-.sp-auth-dev .sp-auth-note { text-align: left; }
-
-@media (max-width: 420px) {
-  .sp-auth-card { padding: 2rem 1.25rem 1.5rem; }
-  .sp-auth-title { font-size: 1.75rem; }
-}
-
-/* =================== 7. Forms =================== */
+/* =================== 4. Forms =================== */
 .sp-form-grid { display: flex; flex-direction: column; gap: 1.25rem; }
 .sp-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .sp-form-progress { flex: 0 0 10rem; height: 0.375rem; background: var(--sp-surface-3); }
