@@ -7,6 +7,8 @@
  *   - Save my info         PUT  /api/v1/me/profile           (422 -> errors under each field)
  *   - Theme / view         PUT  /api/v1/me/preferences       (the back end sets the cookies)
  *   - My QR                GET  /api/v1/me/qr, POST /api/v1/me/qr/reset
+ *   - My schedule (grid)   GET  /api/v1/me/schedule?week_of=<today>  (students)  or  /api/v1/me/timetable?week_of=<today> (teachers)
+ *   - ☰ menu               a Bootstrap side panel (#profile-menu): Edit profile / Settings / My QR, one at a time
  * Every API error is shown on the page (never silent).
  */
 (function () {
@@ -194,6 +196,72 @@
     });
   }
 
+  // ---------- ☰ menu: list first, then one panel with a Back button ----------
+  function initMenu() {
+    var menu = document.getElementById('profile-menu');
+    if (!menu) return;
+    var home = menu.querySelector('[data-menu-home]');
+    var back = menu.querySelector('[data-menu-back]');
+    var title = menu.querySelector('[data-menu-title]');
+    function show(name) {
+      menu.querySelectorAll('[data-menu-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-menu-panel') !== name; });
+      home.hidden = !!name;
+      back.hidden = !name;
+      var item = name ? menu.querySelector('[data-menu-open="' + name + '"]') : null;
+      title.textContent = item ? item.getAttribute('data-title') : 'Menu';
+      var focusTarget = name ? menu.querySelector('[data-menu-panel="' + name + '"] input, [data-menu-panel="' + name + '"] button') : home.querySelector('button');
+      if (focusTarget) focusTarget.focus();
+    }
+    menu.querySelectorAll('[data-menu-open]').forEach(function (b) {
+      b.addEventListener('click', function () { show(b.getAttribute('data-menu-open')); });
+    });
+    back.addEventListener('click', function () { show(null); });
+    menu.addEventListener('hidden.bs.offcanvas', function () { show(null); });
+  }
+
+  // ---------- My schedule this week (grid on computers, day list on phones) ----------
+  function loadWeek() {
+    var box = document.querySelector('[data-week]');
+    var S = window.SPACE.schedule, G = window.SPACE.scheduleGrid;
+    if (!box || !S || !G) return;
+    var today = S.isoDate(new Date());
+    var path = box.getAttribute('data-source') === 'timetable' ? '/me/timetable' : '/me/schedule';
+    shell.call('GET', path + '?week_of=' + today).then(function (res) {
+      if (!res.ok) {
+        box.innerHTML = '<div class="alert alert-danger mb-0" role="alert">' + esc(res.error.message || 'Could not load your schedule.') + '</div>';
+        return;
+      }
+      var all = S.flatten(res.data.days);
+      var week = res.data.week;
+      if (week) {
+        var a = S.parseDate(week.start), b = S.parseDate(week.end); b.setDate(b.getDate() - 1);
+        var label = document.querySelector('[data-week-label]');
+        if (label) label.textContent = 'This week · ' + a.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' – ' +
+          b.toLocaleDateString('en-US', a.getMonth() === b.getMonth() ? { day: 'numeric' } : { month: 'short', day: 'numeric' });
+      }
+      if (!all.length || !week) {
+        box.innerHTML = '<div class="sp-empty"><i class="bi bi-calendar-x" aria-hidden="true"></i><strong>No classes this week</strong>' +
+          (path === '/me/schedule' ? 'Once you are in a section, your classes show here.' : 'Classes you teach show here.') + '</div>';
+        return;
+      }
+      var days = G.visibleDays(week.start, all);
+      var g = G.grid(days, all, today, { section: path === '/me/timetable' });
+      var list = '<div class="sp-day-list">' + days.map(function (d) {
+        var items = all.filter(function (e) { return e.date === d; });
+        if (!items.length) return '';
+        var dt = S.parseDate(d);
+        return '<section class="sp-day' + (d === today ? ' is-today' : '') + '"><h3 class="sp-day-head">' +
+          esc(dt.toLocaleDateString('en-US', { weekday: 'long' })) + ' <span class="sp-day-date">' + esc(dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</span>' +
+          (d === today ? ' <span class="sp-chip" data-status="NEXT">Today</span>' : '') + '</h3>' + items.map(S.classRow).join('') + '</section>';
+      }).join('') + '</div>';
+      box.innerHTML = g.html + list;
+      box.onclick = function (ev) {
+        var btn = ev.target.closest('[data-entry]');
+        if (btn && g.entries[btn.getAttribute('data-entry')]) G.openDetail(g.entries[btn.getAttribute('data-entry')]);
+      };
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     shell = window.SPACE && window.SPACE.shell;
     if (!shell) return;
@@ -204,5 +272,7 @@
     initSettings();
     loadQr();
     initQrReset();
+    initMenu();
+    loadWeek();
   });
 })();
