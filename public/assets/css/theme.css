@@ -7,7 +7,7 @@
  * To change the look, edit the variables below — every page follows.
  *
  *   :root                  -> light theme (the team's design)
- *   [data-bs-theme="dark"] -> dark theme (same colours, darker paper)
+ *   [data-bs-theme="dark"] -> dark theme (Discord dark palette, same orange)
  *
  * The --bs-* lines teach Bootstrap 5 to use our colours, so normal
  * Bootstrap classes (btn, form-control, table, dropdown…) match.
@@ -103,22 +103,23 @@
 
 /* ---- Dark theme ---------------------------------------------------------- */
 [data-bs-theme="dark"] {
-  --sp-bg: #1a1917;
-  --sp-surface: #24221f;
-  --sp-surface-2: #2b2926;
-  --sp-surface-3: #22201e;
-  --sp-ink: #eee9e1;
-  --sp-ink-strong: #f7f3ec;
-  --sp-muted: #c4bcb1;
-  --sp-faint: #a39a8f;
-  --sp-line: #3a3631;
-  --sp-line-soft: #312e2a;
-  --sp-line-strong: #4a453f;
+  /* "Discord black" (owner's choice, Dec 7): Discord's dark palette instead of warm brown-black */
+  --sp-bg: #1e1f22;            /* page background */
+  --sp-surface: #2b2d31;       /* cards, sidebar, menus */
+  --sp-surface-2: #313338;     /* table heads, quiet blocks, hover */
+  --sp-surface-3: #232428;     /* done / past items */
+  --sp-ink: #dbdee1;
+  --sp-ink-strong: #f2f3f5;
+  --sp-muted: #b5bac1;
+  --sp-faint: #949ba4;
+  --sp-line: #3f4147;
+  --sp-line-soft: #35373c;
+  --sp-line-strong: #4e5058;
 
-  --sp-charcoal: #111111;
-  --sp-charcoal-2: #1f1f1f;
-  --sp-charcoal-3: #2a2a2a;
-  --sp-charcoal-line: #4a4a4a;
+  --sp-charcoal: #111214;      /* header, login card */
+  --sp-charcoal-2: #1a1b1e;
+  --sp-charcoal-3: #1e1f22;
+  --sp-charcoal-line: #3f4147;
   --sp-orange-soft: #3a2615;
   --sp-link: #f6b27a;
   --sp-link-hover: #ffd0a8;
@@ -127,8 +128,8 @@
   --sp-warn: #f6b27a;    --sp-warn-soft: #3a2615;   --sp-warn-line: #6b4220;
   --sp-danger: #f0a59b;  --sp-danger-soft: #3b1f1c; --sp-danger-line: #6e3a33;
   --sp-info: #c9cbf0;    --sp-info-soft: #2b2d4a;   --sp-info-line: #4a4d80;
-  --sp-neutral: #c4bcb1; --sp-neutral-soft: #34302b;
-  --sp-mode: #c4bcb1;    --sp-mode-soft: #34302b;
+  --sp-neutral: #b5bac1; --sp-neutral-soft: #383a40;
+  --sp-mode: #b5bac1;    --sp-mode-soft: #383a40;
   --sp-header-photo-opacity: 0.55;
   --sp-shadow-pop: 0 1rem 2.5rem rgba(0, 0, 0, 0.5);
 
@@ -181,7 +182,7 @@ a:hover { color: var(--sp-link-hover); }
   --bs-btn-bg: var(--sp-charcoal); --bs-btn-border-color: var(--sp-charcoal); --bs-btn-color: #fff;
   --bs-btn-hover-bg: var(--sp-charcoal-2); --bs-btn-hover-border-color: var(--sp-charcoal-2);
 }
-[data-bs-theme="dark"] .btn-dark { --bs-btn-bg: #3a3631; --bs-btn-border-color: #4a453f; }
+[data-bs-theme="dark"] .btn-dark { --bs-btn-bg: #383a40; --bs-btn-border-color: #4e5058; --bs-btn-hover-bg: #404249; --bs-btn-hover-border-color: #4e5058; }
 /* White with a border = everything else ("Cancel", "Download") */
 .btn-outline-secondary, .btn-light {
   --bs-btn-bg: var(--sp-surface); --bs-btn-color: var(--sp-charcoal); --bs-btn-border-color: var(--sp-line-strong);
