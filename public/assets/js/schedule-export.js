@@ -21,7 +21,7 @@
   var S;
   var C = {
     paper: '#ffffff', bg: '#f5f1ea', ink: '#2b2b2b', muted: '#5f5f5f', faint: '#8a8178',
-    line: '#ddd6cb', soft: '#ece6dc', orange: '#F47920', peach: '#F6B27A', charcoal: '#333333',
+    line: '#ddd6cb', soft: '#ece6dc', orange: '#F47920', peach: '#F6B27A', charcoal: '#313338',
     navy: '#2E3063', cream: '#F3E3C7',
   };
   // One colour per subject (team palette): fill, side bar, text

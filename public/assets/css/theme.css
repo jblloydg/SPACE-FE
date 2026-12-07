@@ -2,7 +2,7 @@
  * SPACE — theme.css  (owner: FE-1, design system)
  * ------------------------------------------------------------------
  * ONE place for the look of SPACE. The values come from the team's
- * design ("SPACE Website Layout" export): charcoal header, FaCET orange,
+ * design ("SPACE Website Layout" export): Discord-grey header (light) / charcoal (dark), FaCET orange,
  * warm paper background, Inter + Space Grotesk.
  * To change the look, edit the variables below — every page follows.
  *
@@ -45,7 +45,11 @@
   --sp-line-strong: #cfc6b8;   /* input borders */
 
   /* Brand */
-  --sp-charcoal: #333333;      /* header, active menu item, dark buttons */
+  /* "Discord grey" instead of black (owner's choice, Dec 7) */
+  --sp-charcoal: #313338;      /* header, active menu item, dark buttons, login card */
+  --sp-charcoal-2: #2b2d31;    /* hover on dark buttons, header shading */
+  --sp-charcoal-3: #1e1f22;    /* fields on a grey card */
+  --sp-charcoal-line: #404249; /* borders on a grey card */
   --sp-charcoal-ink: #ffffff;
   --sp-orange: #f47920;        /* FaCET orange: main buttons, "Next", badges */
   --sp-orange-ink: #1f1f1f;    /* text on orange */
@@ -112,6 +116,9 @@
   --sp-line-strong: #4a453f;
 
   --sp-charcoal: #111111;
+  --sp-charcoal-2: #1f1f1f;
+  --sp-charcoal-3: #2a2a2a;
+  --sp-charcoal-line: #4a4a4a;
   --sp-orange-soft: #3a2615;
   --sp-link: #f6b27a;
   --sp-link-hover: #ffd0a8;
@@ -172,7 +179,7 @@ a:hover { color: var(--sp-link-hover); }
 /* Charcoal = strong second action ("Class list", "This week") */
 .btn-dark {
   --bs-btn-bg: var(--sp-charcoal); --bs-btn-border-color: var(--sp-charcoal); --bs-btn-color: #fff;
-  --bs-btn-hover-bg: #1f1f1f; --bs-btn-hover-border-color: #1f1f1f;
+  --bs-btn-hover-bg: var(--sp-charcoal-2); --bs-btn-hover-border-color: var(--sp-charcoal-2);
 }
 [data-bs-theme="dark"] .btn-dark { --bs-btn-bg: #3a3631; --bs-btn-border-color: #4a453f; }
 /* White with a border = everything else ("Cancel", "Download") */
