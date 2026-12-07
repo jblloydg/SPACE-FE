@@ -72,6 +72,7 @@ return [
 
     // ---- Shared pages (every logged-in user) ----
     'app' => [
+        ['profile',       'My profile',    'person-circle', 'more'],
         ['rooms',         'Find a room',   'search',    'more'],
         ['announcements', 'Announcements', 'broadcast', 'more'],
         ['notifications', 'Notifications', 'bell',      'hidden'],  // opened from the bell

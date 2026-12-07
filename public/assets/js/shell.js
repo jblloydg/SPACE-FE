@@ -230,7 +230,17 @@
   window.SPACE = window.SPACE || {};
   window.SPACE.shell = { call: call, notice: notice, esc: esc, when: when, refreshBell: refreshCount };
 
+  /**
+   * Bootstrap pop-up windows (.modal) must sit directly in <body>: the page wrapper (.sp-page) has its
+   * own layer (z-index), so a window left inside it would show UNDER the dark backdrop and could not be clicked.
+   * Pages can write their .modal anywhere; this moves it out when the page loads.
+   */
+  function liftModals() {
+    document.querySelectorAll('.sp-page .modal').forEach(function (m) { document.body.appendChild(m); });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    liftModals();
     initTheme();
     initBell();
     initRoleSwitch();

@@ -227,7 +227,7 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
                     <button class="dropdown-item" type="button" data-theme-choice="dark"><i class="bi bi-moon-stars" aria-hidden="true"></i>Dark</button>
                     <button class="dropdown-item" type="button" data-theme-choice="system"><i class="bi bi-laptop" aria-hidden="true"></i>Match my device</button>
                     <hr class="dropdown-divider">
-                    <a class="dropdown-item" href="<?= e(url('/profile')) ?>"><i class="bi bi-person" aria-hidden="true"></i>Profile</a>
+                    <a class="dropdown-item" href="<?= e($pageExists('app', 'profile') ? $pageUrl('app', 'profile') : url('/profile')) ?>"><i class="bi bi-person" aria-hidden="true"></i>My profile</a>
                     <a class="dropdown-item" href="<?= e($settingsUrl) ?>"><i class="bi bi-gear" aria-hidden="true"></i>Account settings</a>
                     <a class="dropdown-item" href="<?= e(url('/demo/state')) ?>"><i class="bi bi-cookie" aria-hidden="true"></i>Session and cookies</a>
                     <hr class="dropdown-divider">
