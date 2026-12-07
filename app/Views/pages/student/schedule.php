@@ -126,5 +126,6 @@ $me   = $user->toArray();              // name for the downloaded schedule
 </div>
 
 <script defer src="<?= e(url('/assets/js/schedule-ui.js')) ?>"></script>
+<script defer src="<?= e(url('/assets/js/schedule-grid.js')) ?>"></script>
 <script defer src="<?= e(url('/assets/js/schedule-wallpaper.js')) ?>"></script>
 <script defer src="<?= e(url('/assets/js/schedule-export.js')) ?>"></script>

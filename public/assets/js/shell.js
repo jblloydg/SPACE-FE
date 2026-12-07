@@ -236,7 +236,8 @@
    * Pages can write their .modal anywhere; this moves it out when the page loads.
    */
   function liftModals() {
-    document.querySelectorAll('.sp-page .modal').forEach(function (m) { document.body.appendChild(m); });
+    // Same for side panels (.offcanvas) that a page puts in its content (not the layout's own sidebar).
+    document.querySelectorAll('.sp-page .modal, .sp-main .offcanvas').forEach(function (m) { document.body.appendChild(m); });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

@@ -6,12 +6,13 @@
  * The chosen week is kept in the address (?week_of=…) so a link or a reload opens the same week.
  * Grid: one row = 15 minutes (the school's time grid), one column = one day.
  * Helpers for times, chips and rows: public/assets/js/schedule-ui.js (window.SPACE.schedule).
+ * Week grid + class details window: public/assets/js/schedule-grid.js (window.SPACE.scheduleGrid).
  * Download (wallpaper / PDF / week picture): public/assets/js/schedule-export.js (window.SPACE.scheduleExport).
  */
 (function () {
   'use strict';
 
-  var shell, S, esc;
+  var shell, S, G, esc;
   var weekStart = null;      // "2026-12-07" (Monday of the week on screen)
   var entriesById = {};      // grid button -> entry, for the details window
   var lastData = null;
@@ -56,7 +57,7 @@
   function draw(data) {
     var todayIso = S.isoDate(new Date());
     var all = S.flatten(data.days);
-    var days = visibleDays(data.week.start, all);
+    var days = G.visibleDays(data.week.start, all);
     var isThisWeek = todayIso >= data.week.start && todayIso <= data.week.end;
     // The API marks the first class of ANY week as "NEXT". Only this week's next class is really next,
     // so in other weeks it is shown as a plain upcoming class.
@@ -85,19 +86,13 @@
         ((data.offerings || []).length ? 'Use the arrows to see another week.' : 'You are not in a class yet. Ask to join your section first.') +
         '</div></div>';
     } else {
-      box.innerHTML = gridHtml(days, all, todayIso) + listHtml(days, all, todayIso);
+      var g = G.grid(days, all, todayIso);
+      entriesById = g.entries;
+      box.innerHTML = g.html + listHtml(days, all, todayIso);
     }
     drawModes(all);
   }
 
-  /** Monday to Saturday; Sunday too when a class falls on it. */
-  function visibleDays(start, all) {
-    var out = [];
-    for (var i = 0; i < 6; i++) out.push(addDays(start, i));
-    var sunday = addDays(start, 6);
-    if (all.some(function (e) { return e.date === sunday; })) out.push(sunday);
-    return out;
-  }
 
   function drawWarnings(data) {
     var msgs = [].concat(data.warnings || [], data.overlaps && data.overlaps.length ? ['Some of your classes overlap this week. Ask your adviser which one to attend.'] : []);
@@ -107,99 +102,6 @@
     }).join('');
   }
 
-  // ---------- Week grid ----------
-  function blockClass(e) {
-    if (S.isOff(e)) return 'is-off';
-    if (e.time_status === 'ONGOING') return 'is-ongoing';
-    if (e.time_status === 'NEXT') return 'is-next';
-    if (e.time_status === 'DONE') return 'is-done';
-    if (e.status === 'OVERWRITTEN') return 'is-alert';
-    if (e.status === 'MOVED' || e.status === 'WAITING_ROOM') return 'is-moved';
-    return S.isOnline(e) ? 'is-online' : 'is-f2f';
-  }
-
-  /** Classes that overlap on one day sit side by side (lane 0, 1, …). */
-  function lanes(list) {
-    var ends = [];
-    list.forEach(function (e) {
-      var s = S.minutes(e.start_time), lane = 0;
-      while (ends[lane] !== undefined && ends[lane] > s) lane++;
-      ends[lane] = S.minutes(e.end_time);
-      e._lane = lane;
-    });
-    // Every class in a cluster gets the same lane count.
-    list.forEach(function (e) {
-      var s = S.minutes(e.start_time), f = S.minutes(e.end_time);
-      e._lanes = 1 + Math.max.apply(null, list.filter(function (o) {
-        return S.minutes(o.start_time) < f && S.minutes(o.end_time) > s;
-      }).map(function (o) { return o._lane; }));
-    });
-  }
-
-  function gridHtml(days, all, todayIso) {
-    var first = Math.min.apply(null, all.map(function (e) { return S.minutes(e.start_time); }));
-    var lastEnd = Math.max.apply(null, all.map(function (e) { return S.minutes(e.end_time); }));
-    var startH = Math.min(7, Math.floor(first / 60));
-    var endH = Math.max(17, Math.ceil(lastEnd / 60));
-    var rows = (endH - startH) * 4;                    // 15-minute rows
-    var row = function (hhmm) { return 2 + Math.round((S.minutes(hhmm) - startH * 60) / 15); };
-
-    var html = '<div class="sp-week-grid-wrap"><div class="sp-week-grid" style="--days:' +
-      days.length + ';--rows:' + rows + '">';
-
-    // Day headers
-    html += '<div class="sp-wk-corner" aria-hidden="true"></div>';
-    days.forEach(function (d, i) {
-      var isToday = d === todayIso;
-      html += '<div class="sp-wk-day' + (isToday ? ' is-today' : '') + '" style="grid-column:' + (i + 2) + '">' +
-        '<span class="sp-wk-day-name">' + DAY_SHORT[S.parseDate(d).getDay()] + (isToday ? ' · Today' : '') + '</span>' +
-        '<span class="sp-wk-day-date">' + esc(fmt(d, { month: 'short', day: 'numeric' })) + '</span></div>';
-    });
-
-    // Hour labels and background cells (one per hour per day)
-    for (var h = startH; h < endH; h++) {
-      var r = 2 + (h - startH) * 4;
-      html += '<div class="sp-wk-hour" style="grid-row:' + r + ' / span 4">' + esc(S.time(String(h).padStart(2, '0') + ':00').replace(':00 ', ' ')) + '</div>';
-      days.forEach(function (d, i) {
-        html += '<div class="sp-wk-cell' + (d === todayIso ? ' is-today' : '') + '" aria-hidden="true" style="grid-row:' + r + ' / span 4;grid-column:' + (i + 2) + '"></div>';
-      });
-    }
-
-    // Classes
-    days.forEach(function (d, i) {
-      var list = all.filter(function (e) { return e.date === d; });
-      lanes(list);
-      list.forEach(function (e, n) {
-        var id = d + '-' + n;
-        entriesById[id] = e;
-        var top = e.time_status === 'ONGOING' && !S.isOff(e) ? 'Now' : (e.time_status === 'NEXT' && !S.isOff(e) ? 'Next' : '');
-        var second = S.isOff(e) ? (e.status === 'RELEASED' ? 'No class' : (e.note || S.STATUS_LABEL[e.status]))
-          : (S.isOnline(e) ? 'Online · Google Meet' : 'Face-to-face · ' + S.place(e));
-        var third = S.isOff(e) ? S.range(e.start_time, e.end_time)
-          : (e.time_status === 'DONE' ? 'Done' : (S.STATUS_LABEL[e.status] && e.status !== 'ONLINE' ? S.STATUS_LABEL[e.status] + ' · ' : '') + S.range(e.start_time, e.end_time));
-        var label = e.subject_code + ', ' + fmt(d, { weekday: 'long' }) + ' ' + S.range(e.start_time, e.end_time) + '. ' + S.meta(e) +
-          (S.note(e) ? '. ' + S.note(e) : '') + (top ? '. ' + (top === 'Now' ? 'Happening now' : 'Next class') : '');
-        // Short classes (1 hour or less) get two lines: code + flag, then where · when.
-        var short = S.minutes(e.end_time) - S.minutes(e.start_time) <= 60;
-        if (short) {
-          second = S.isOff(e) ? second : (S.isOnline(e) ? 'Online' : S.place(e)) + ' · ' + third;
-          if (S.isOff(e)) second += ' · ' + third;
-          third = '';
-        }
-        html += '<button type="button" class="sp-wk-block ' + blockClass(e) + (short ? ' is-short' : '') + '" data-entry="' + esc(id) + '"' +
-          ' aria-label="' + esc(label) + '" title="' + esc(label) + '"' +
-          ' style="grid-column:' + (i + 2) + ';grid-row:' + row(e.start_time) + ' / ' + row(e.end_time) +
-          (e._lanes > 1 ? ';--lane:' + e._lane + ';--lanes:' + e._lanes : '') + '">' +
-          '<span class="sp-wk-code">' + esc(e.subject_code) + (e.slot_type === 'LAB' ? ' <small>Lab</small>' : '') +
-            (top ? ' <span class="sp-wk-flag">' + top + '</span>' : '') + '</span>' +
-          '<span class="sp-wk-line">' + esc(second) + '</span>' +
-          (third ? '<span class="sp-wk-line">' + esc(third) + '</span>' : '') +
-          '</button>';
-      });
-    });
-
-    return html + '</div></div>';
-  }
 
   // ---------- Day list (phones, or "Day list" chosen) ----------
   function listHtml(days, all, todayIso) {
@@ -215,29 +117,6 @@
     }).join('') + '</div>';
   }
 
-  // ---------- Details window ----------
-  function openDetail(e) {
-    var rows = [
-      ['When', fmt(e.date, { weekday: 'long', month: 'long', day: 'numeric' }) + ', ' + S.range(e.start_time, e.end_time)],
-      ['Subject', e.subject_title + (e.units ? ' (' + e.units + ' units)' : '')],
-      ['Section', e.section_code + ' · ' + (e.slot_type === 'LAB' ? 'Laboratory' : 'Lecture')],
-    ];
-    if (e.status === 'RELEASED') rows.push(['Status', "There's no class in this hour."]);
-    else if (e.status === 'HOLIDAY' || e.status === 'SUSPENDED') rows.push(['Status', (e.note || '') + (e.note ? ' · ' : '') + 'No class']);
-    else {
-      rows.push(['Where', S.isOnline(e) ? 'Online via Google Meet' : 'Face-to-face · ' + (e.room ? e.room.code + (e.room.name && e.room.name !== e.room.code ? ' (' + e.room.name + ')' : '') : S.place(e))]);
-      if (e.teacher) rows.push(['Teacher', e.teacher]);
-      if (S.note(e)) rows.push(['Note', S.note(e)]);
-    }
-    q('#class-detail-title').textContent = e.subject_code;
-    q('[data-detail-body]').innerHTML =
-      '<div class="sp-detail-chips">' + S.chips(e) + '</div>' +
-      '<dl class="sp-detail">' + rows.map(function (r) {
-        return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
-      }).join('') + '</dl>' +
-      (S.meetButton(e) ? '<div class="mt-3">' + S.meetButton(e) + '</div>' : '');
-    if (window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(q('#class-detail')).show();
-  }
 
   // ---------- Subjects by class mode ----------
   function drawModes(all) {
@@ -289,7 +168,7 @@
 
     q('[data-week]').addEventListener('click', function (ev) {
       var btn = ev.target.closest('[data-entry]');
-      if (btn && entriesById[btn.getAttribute('data-entry')]) openDetail(entriesById[btn.getAttribute('data-entry')]);
+      if (btn && entriesById[btn.getAttribute('data-entry')]) G.openDetail(entriesById[btn.getAttribute('data-entry')]);
     });
 
     // Week / Day list: change the page at once, then save the choice (cookie, set by the back end).
@@ -377,7 +256,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     shell = window.SPACE && window.SPACE.shell;
     S = window.SPACE && window.SPACE.schedule;
-    if (!shell || !S) return;
+    G = window.SPACE && window.SPACE.scheduleGrid;
+    if (!shell || !S || !G) return;
     esc = shell.esc;
     initControls();
     initDownload();
