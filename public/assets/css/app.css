@@ -26,7 +26,7 @@
 }
 .sp-skip:focus { top: 0.5rem; }
 
-/* ---- Header (charcoal bar) ---- */
+/* ---- Header (Discord-grey bar in light mode, charcoal in dark) ---- */
 .sp-header { background: var(--sp-charcoal); color: #fff; position: relative; overflow: hidden; }
 
 /* Campus photo on the right side of the header.
@@ -45,7 +45,7 @@
 /* Darker on the right so the bell and the name stay readable over the bright part of the photo */
 .sp-header::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to left, rgba(20, 20, 20, 0.55), rgba(20, 20, 20, 0) 35%);
+  background: linear-gradient(to left, color-mix(in srgb, var(--sp-charcoal-3) 60%, transparent), transparent 35%);
 }
 .sp-header-inner { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); } /* keeps white text readable over the photo */
 @media (max-width: 767.98px) {
@@ -131,7 +131,7 @@
   height: 0.625rem;
   background: repeating-linear-gradient(90deg,
     var(--sp-orange) 0 1.75rem, var(--sp-navy) 1.75rem 2.5rem, var(--sp-cream) 2.5rem 4rem,
-    var(--sp-orange) 4rem 4.75rem, #333 4.75rem 5.25rem);
+    var(--sp-orange) 4rem 4.75rem, var(--sp-charcoal) 4.75rem 5.25rem);
 }
 
 /* ---- Staff shell: sidebar + main ---- */
@@ -367,7 +367,13 @@
 }
 .sp-login-card {
   width: 100%; margin-top: 1.25rem; border-radius: 1.25rem; overflow: hidden;
-  background: #333333; color: #f2f2f2; box-shadow: 0 1.25rem 3rem rgba(30, 30, 30, 0.35);
+  background: var(--sp-charcoal); color: #f2f2f2; box-shadow: 0 1.25rem 3rem rgba(30, 31, 34, 0.35);
+}
+/* The card uses Bootstrap's dark look (data-bs-theme="dark") for its fields, but on a LIGHT page it keeps the
+ * Discord grey of the light theme instead of the near-black of the dark theme. */
+html[data-bs-theme="light"] .sp-login-card,
+html[data-bs-theme="light"] .sp-login-dev {
+  --sp-charcoal: #313338; --sp-charcoal-2: #2b2d31; --sp-charcoal-3: #1e1f22; --sp-charcoal-line: #404249;
 }
 .sp-login-card .sp-stripe { height: 0.5rem; }
 .sp-login-body { padding: 1.5rem 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
@@ -381,7 +387,7 @@
   position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%);
   color: #9a9a9a; pointer-events: none;
 }
-.sp-input-icon .form-control { padding-left: 2.5rem; background-color: #2a2a2a; border-color: #4a4a4a; color: #f2f2f2; }
+.sp-input-icon .form-control { padding-left: 2.5rem; background-color: var(--sp-charcoal-3); border-color: var(--sp-charcoal-line); color: #f2f2f2; }
 .sp-input-icon .form-control::placeholder { color: #8a8a8a; }
 .sp-input-icon .form-control:has(+ .sp-input-btn) { padding-right: 4rem; }
 .sp-input-btn, .sp-link-btn {
@@ -405,12 +411,12 @@
   display: flex; align-items: center; gap: 0.75rem; margin: -0.25rem 0;
   color: #9a9a9a; font-size: 0.75rem; font-weight: 700;
 }
-.sp-login-or::before, .sp-login-or::after { content: ""; flex: 1; height: 1px; background: #4a4a4a; }
+.sp-login-or::before, .sp-login-or::after { content: ""; flex: 1; height: 1px; background: var(--sp-charcoal-line); }
 .sp-login-google {
   min-height: 3rem; font-size: 0.9375rem; font-weight: 700;
-  background: #2a2a2a; color: #f2f2f2; border: 1px solid #5c5c5c;
+  background: var(--sp-charcoal-3); color: #f2f2f2; border: 1px solid #5c5f66;
 }
-.sp-login-google:hover { background: #3a3a3a; color: #fff; border-color: #6b6b6b; }
+.sp-login-google:hover { background: var(--sp-charcoal-2); color: #fff; border-color: #6d6f78; }
 .sp-login-card .form-check-label { color: #f2f2f2; font-size: 0.875rem; }
 .sp-login-card .form-check-input { background-color: #fff; border-color: #fff; }
 .sp-login-card .form-check-input:checked { background-color: var(--sp-orange); border-color: var(--sp-orange); }
@@ -422,13 +428,13 @@
 /* Local test login, tucked under the card */
 .sp-login-dev {
   width: 100%; margin-top: 1rem; border-radius: var(--sp-radius);
-  background: rgba(51, 51, 51, 0.92); color: #f2f2f2; border: 1px dashed #6b6b6b;
+  background: color-mix(in srgb, var(--sp-charcoal) 92%, transparent); color: #f2f2f2; border: 1px dashed #6d6f78;
 }
 .sp-login-dev summary {
   display: flex; align-items: center; gap: 0.5rem; min-height: var(--sp-tap); padding: 0 1rem;
   cursor: pointer; font-size: 0.875rem; font-weight: 600; color: #d6d6d6;
 }
-.sp-login-dev[open] summary { border-bottom: 1px solid #4a4a4a; }
+.sp-login-dev[open] summary { border-bottom: 1px solid var(--sp-charcoal-line); }
 .sp-login-dev form { padding: 1rem; }
 .sp-login-dev .form-label, .sp-login-dev .form-check-label { color: #d6d6d6; }
 .sp-login-dev .form-check-input { background-color: #fff; }
