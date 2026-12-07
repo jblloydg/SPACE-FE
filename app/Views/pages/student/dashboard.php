@@ -80,7 +80,12 @@ $hasPage   = static fn (string $p): bool => is_file(__DIR__ . "/$p.php");
         </nav>
 
         <section class="sp-card" aria-labelledby="ann-title">
-            <div class="sp-card-head"><h2 id="ann-title">Announcements</h2></div>
+            <div class="sp-card-head">
+                <h2 id="ann-title">Announcements</h2>
+                <?php if (is_file(dirname(__DIR__) . '/app/announcements.php')): ?>
+                    <a class="sp-more-link" href="<?= e(url('/app/announcements')) ?>">See all <i class="bi bi-arrow-right-short" aria-hidden="true"></i></a>
+                <?php endif; ?>
+            </div>
             <div data-announcements>
                 <p class="sp-loading"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Loading…</p>
             </div>

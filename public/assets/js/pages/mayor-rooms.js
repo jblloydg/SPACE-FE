@@ -63,6 +63,11 @@
       var date = q('#rr-date');
       date.min = todayIso();
       date.value = todayIso();
+
+      // Opened from a room page: /mayor/rooms?room=ID&date=YYYY-MM-DD
+      var sp = new URLSearchParams(location.search);
+      if (sp.get('room') && q('#rr-room option[value="' + CSS.escape(sp.get('room')) + '"]')) q('#rr-room').value = sp.get('room');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(sp.get('date') || '') && sp.get('date') >= todayIso()) date.value = sp.get('date');
     });
   }
 

@@ -228,7 +228,7 @@
 
   // Share the helpers with page scripts.
   window.SPACE = window.SPACE || {};
-  window.SPACE.shell = { call: call, notice: notice, esc: esc, when: when, refreshBell: refreshCount };
+  window.SPACE.shell = { call: call, notice: notice, esc: esc, when: when, refreshBell: refreshCount, pageFor: pageFor };
 
   /**
    * Bootstrap pop-up windows (.modal) must sit directly in <body>: the page wrapper (.sp-page) has its
