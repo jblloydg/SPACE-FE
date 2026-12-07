@@ -27,7 +27,9 @@
 .sp-skip:focus { top: 0.5rem; }
 
 /* ---- Header (Discord-grey bar in light mode, charcoal in dark) ---- */
-.sp-header { background: var(--sp-charcoal); color: #fff; position: relative; overflow: hidden; }
+/* No overflow:hidden here: the user menu and the bell open BELOW the header and must not be cut off.
+ * z-index keeps those menus above the page content. The photo and the shading stay inside by themselves (inset 0). */
+.sp-header { background: var(--sp-charcoal); color: #fff; position: relative; z-index: 20; }
 
 /* Campus photo on the right side of the header.
  * Two masks fade it out: towards the BOTTOM (into the stripe) and towards the LEFT
@@ -48,6 +50,7 @@
   background: linear-gradient(to left, color-mix(in srgb, var(--sp-charcoal-3) 60%, transparent), transparent 35%);
 }
 .sp-header-inner { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); } /* keeps white text readable over the photo */
+.sp-header .dropdown-menu { text-shadow: none; } /* the shadow is only for white text on the photo, not for the menus */
 @media (max-width: 767.98px) {
   .sp-header-photo { width: 85%; opacity: calc(var(--sp-header-photo-opacity) * 0.8); }
 }
