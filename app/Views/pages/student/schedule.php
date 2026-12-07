@@ -80,6 +80,38 @@ $me   = $user->toArray();              // name for the downloaded schedule
     <div class="sp-modes-grid" data-modes></div>
 </section>
 
+<!-- Phone wallpaper: pick a colour, see a preview, download -->
+<div class="modal fade" id="wallpaper-modal" tabindex="-1" aria-labelledby="wallpaper-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="wallpaper-title">Phone wallpaper</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body sp-wallpaper">
+                <div class="sp-wallpaper-preview">
+                    <canvas data-wallpaper-preview role="img" aria-label="Preview of your wallpaper"></canvas>
+                </div>
+                <div class="sp-wallpaper-side">
+                    <p class="sp-wallpaper-label" id="wallpaper-colours">Colour</p>
+                    <div class="sp-swatches" role="group" aria-labelledby="wallpaper-colours">
+                        <button type="button" data-style="lavender" aria-pressed="true"><span class="sp-swatch is-lavender" aria-hidden="true"></span>Lavender</button>
+                        <button type="button" data-style="peach" aria-pressed="false"><span class="sp-swatch is-peach" aria-hidden="true"></span>Peach</button>
+                        <button type="button" data-style="sky" aria-pressed="false"><span class="sp-swatch is-sky" aria-hidden="true"></span>Sky</button>
+                        <button type="button" data-style="mint" aria-pressed="false"><span class="sp-swatch is-mint" aria-hidden="true"></span>Mint</button>
+                        <button type="button" data-style="dark" aria-pressed="false"><span class="sp-swatch is-dark" aria-hidden="true"></span>Simple dark</button>
+                    </div>
+                    <p class="sp-wallpaper-note">Your regular weekly classes, sized for a phone lock screen (1080 × 2340).</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-wallpaper-save><i class="bi bi-download" aria-hidden="true"></i> Download wallpaper</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Class details (opened by tapping a class in the grid) -->
 <div class="modal fade" id="class-detail" tabindex="-1" aria-labelledby="class-detail-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -94,4 +126,5 @@ $me   = $user->toArray();              // name for the downloaded schedule
 </div>
 
 <script defer src="<?= e(url('/assets/js/schedule-ui.js')) ?>"></script>
+<script defer src="<?= e(url('/assets/js/schedule-wallpaper.js')) ?>"></script>
 <script defer src="<?= e(url('/assets/js/schedule-export.js')) ?>"></script>

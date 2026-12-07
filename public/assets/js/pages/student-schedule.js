@@ -314,17 +314,55 @@
     if (!box || !window.SPACE.scheduleExport) return;
     var who = { name: box.getAttribute('data-name'), student_id: box.getAttribute('data-student-id') };
     var toggle = box.querySelector('.dropdown-toggle');
+    var regular = null;   // GET /me/schedule (no week_of) answer, loaded once
+
+    function loadRegular() {
+      if (regular) return Promise.resolve(regular);
+      // Without week_of the API answers the regular weekly classes (no one-day changes).
+      return shell.call('GET', '/me/schedule').then(function (res) {
+        if (!res.ok) throw new Error(res.error.message || 'Could not load your schedule.');
+        regular = res.data;
+        return regular;
+      });
+    }
+
+    // Wallpaper window: colour buttons redraw the preview; "Download wallpaper" saves it.
+    var style = 'lavender';
+    var preview = q('[data-wallpaper-preview]');
+    function drawPreview() {
+      return loadRegular().then(function (data) { return window.SPACE.scheduleExport.preview(preview, data, style); })
+        .catch(function (err) { shell.notice(err && err.message ? err.message : 'Could not draw the preview.'); });
+    }
+    document.querySelectorAll('[data-style]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        style = b.getAttribute('data-style');
+        document.querySelectorAll('[data-style]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        drawPreview();
+      });
+    });
+    q('[data-wallpaper-save]').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      loadRegular().then(function (data) { return window.SPACE.scheduleExport.wallpaper(data, who, style); })
+        .then(function () { shell.notice('Wallpaper saved. Check your Downloads folder.', 'success'); })
+        .catch(function (err) { shell.notice(err && err.message ? err.message : 'Could not make the wallpaper.'); })
+        .then(function () { btn.disabled = false; });
+    });
+
     box.addEventListener('click', function (ev) {
       var item = ev.target.closest('[data-export]');
       if (!item) return;
       var kind = item.getAttribute('data-export');
+      if (kind === 'wallpaper') {
+        window.bootstrap.Modal.getOrCreateInstance(q('#wallpaper-modal')).show();
+        drawPreview();
+        return;
+      }
       var label = toggle.innerHTML;
       toggle.disabled = true;
       toggle.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Preparing…';
-      // Without week_of the API answers the regular weekly classes (no one-day changes).
-      shell.call('GET', '/me/schedule').then(function (res) {
-        if (!res.ok) throw new Error(res.error.message || 'Could not load your schedule.');
-        return window.SPACE.scheduleExport[kind](res.data, who);
+      loadRegular().then(function (data) {
+        return window.SPACE.scheduleExport[kind](data, who);
       }).then(function () {
         shell.notice('Download ready. Check your Downloads folder.', 'success');
       }).catch(function (err) {

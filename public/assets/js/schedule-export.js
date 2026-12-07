@@ -4,7 +4,9 @@
  * Replaces the hand-made "schedule pictures" (CLAUDE.md §4.5). Everything is drawn in the browser
  * on a <canvas>: no library, no server work, works offline on XAMPP.
  *
- *   SPACE.scheduleExport.wallpaper(data, who)  -> PNG 1080 × 2340 (phone lock screen; top left free for the clock)
+ *   SPACE.scheduleExport.wallpaper(data, who, style) -> PNG 1080 × 2340 (phone lock screen)
+ *        style lavender | peach | sky | mint = cute "Class Schedule" look (schedule-wallpaper.js), dark = simple look
+ *   SPACE.scheduleExport.preview(canvas, data, style) -> same picture, small, inside the page
  *   SPACE.scheduleExport.weekImage(data, who)  -> PNG of the week sheet (landscape)
  *   SPACE.scheduleExport.pdf(data, who)        -> A4 landscape PDF of the same sheet (the picture inside a PDF page)
  *
@@ -219,7 +221,7 @@
     return c;
   }
 
-  // ---------- 2. Phone wallpaper (360 × 780 units, drawn at 3× = 1080 × 2340 px) ----------
+  // ---------- 2. Phone wallpaper, simple dark look (360 × 780 units, drawn at 3× = 1080 × 2340 px) ----------
   function drawWallpaper(ctx, P) {
     var W = 360, H = 780, M = 26;
     var g = ctx.createLinearGradient(0, 0, 0, H);
@@ -269,6 +271,12 @@
 
     ctx.fillStyle = 'rgba(255,255,255,0.45)'; font(ctx, 500, 8);
     ctx.fillText('SPACE · IT Program · updated ' + today(), M, H - 24);
+  }
+
+  function paintWallpaper(ctx, P, style, scale) {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if (style !== 'dark' && window.SPACE.wallpaperArt) window.SPACE.wallpaperArt.draw(ctx, P, style);
+    else drawWallpaper(ctx, P);
   }
 
   // ---------- 3. A4 PDF with the sheet picture inside (hand-made PDF, no library) ----------
@@ -327,12 +335,21 @@
 
   window.SPACE = window.SPACE || {};
   window.SPACE.scheduleExport = {
-    wallpaper: function (data, who) {
+    /** style: lavender | peach | sky | mint (cute look, schedule-wallpaper.js) or dark (simple SPACE look) */
+    wallpaper: function (data, who, style) {
       return start(data).then(function (P) {
-        var c = canvas(1080, 2340), ctx = c.getContext('2d');
-        ctx.scale(3, 3); drawWallpaper(ctx, P);
+        var c = canvas(1080, 2340);
+        paintWallpaper(c.getContext('2d'), P, style, 3);
         return toBlob(c, 'image/png');
       }).then(function (b) { save(b, 'SPACE-schedule-wallpaper-' + slug(who) + '.png'); });
+    },
+    /** Small preview of the wallpaper in an existing <canvas> (no download). */
+    preview: function (el, data, style) {
+      return start(data).then(function (P) {
+        var scale = 1.5;
+        el.width = 360 * scale; el.height = 780 * scale;
+        paintWallpaper(el.getContext('2d'), P, style, scale);
+      });
     },
     weekImage: function (data, who) {
       return start(data).then(function (P) { return toBlob(sheetCanvas(P, who, 2), 'image/png'); })
