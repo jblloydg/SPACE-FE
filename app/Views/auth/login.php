@@ -2,25 +2,22 @@
 /**
  * SPACE — sign-in page (owner: FE-1). URL: /login
  * Follows the team's login design: campus photo, the two logos, a dark card with the
- * woven stripe, "Welcome back", email/ID + password, then "Continue with Google".
+ * woven stripe, "Welcome back", email + password, then "Continue with Google".
  *
- * Receives from AuthController::loginPage(): $devLogin, $domain, $captchaKey, $flash.
+ * Receives from AuthController::loginPage(): $devLogin, $domain, $captchaKey, $flash, $googleReady.
  * layout/main.php shows this page full-screen (no header) because $devLogin is set.
  *
- * TWO WAYS TO SIGN IN (+ a test login on the team's own computers)
- * 1. Google (works now):      GET /auth/google?remember=1
- * 2. Email/ID + password:     POST /login  {email, password, remember, _csrf}
- *    INTEGRATION: the back end has NO password login yet (CLAUDE.md §5 chose Google only).
- *    Needs from L/BE: a password column, POST /login (check email or student ID + password,
- *    then log in like Google does), and a password reset. Until then $passwordLoginReady
- *    stays false and the Sign in button explains this instead of sending the form
- *    (so nobody sees a "405" error during the demo).
+ * THREE WAYS IN (docs/api/contracts/auth.md, Dec 14)
+ * 1. Email + password (main way, works offline): POST /login {email, password, remember, _csrf}
+ *    Any email (Gmail, Yahoo, school…). No account yet → "Create an account" (/register).
+ * 2. Google (second way): GET /auth/google?remember=1. Shown only when $googleReady is true
+ *    (the Google keys are set) AND the browser is online; offline → "You are in offline mode".
  * 3. Test login (local only): GET /dev/login?email=…  (only when APP_ENV=local + AUTH_DRIVER=dev)
  */
 
 use App\Core\Csrf;
 
-$passwordLoginReady = false; // INTEGRATION: set to true when the back end has POST /login
+$googleReady = !empty($googleReady); // false: the Google keys are not set on this computer
 
 $publicDir = __DIR__ . '/../../../public';
 $img = static function (string $file) use ($publicDir): ?string {
@@ -59,25 +56,28 @@ $seeded = [
             <p class="sp-login-sub">Sign in to continue to <span>SPACE</span>.</p>
 
             <!-- 1. Email/ID + password -->
-            <form method="post" action="<?= e(url('/login')) ?>" class="sp-login-form" id="password-form"
-                  data-ready="<?= $passwordLoginReady ? '1' : '0' ?>" novalidate>
+            <form method="post" action="<?= e(url('/login')) ?>" class="sp-login-form" id="password-form" novalidate>
                 <?= Csrf::field() ?>
                 <div>
-                    <label class="form-label" for="login-email">DOrSU email or ID number</label>
+                    <label class="form-label" for="login-email">Email</label>
                     <div class="sp-input-icon">
-                        <i class="bi bi-person" aria-hidden="true"></i>
-                        <input class="form-control" type="text" id="login-email" name="email"
-                               placeholder="name@<?= e($domain) ?>" autocomplete="username" required>
+                        <i class="bi bi-envelope" aria-hidden="true"></i>
+                        <input class="form-control" type="email" id="login-email" name="email" inputmode="email"
+                               placeholder="name@gmail.com" autocomplete="username" maxlength="254"
+                               aria-describedby="login-email-error" required>
                     </div>
+                    <div class="invalid-feedback d-block" id="login-email-error" hidden></div>
                 </div>
                 <div>
                     <label class="form-label" for="login-password">Password</label>
                     <div class="sp-input-icon">
                         <i class="bi bi-lock" aria-hidden="true"></i>
                         <input class="form-control" type="password" id="login-password" name="password"
-                               placeholder="Enter your password" autocomplete="current-password" required>
-                        <button type="button" class="sp-input-btn" id="toggle-password" aria-controls="login-password" aria-pressed="false">Show</button>
+                               placeholder="Enter your password" autocomplete="current-password" maxlength="72"
+                               aria-describedby="login-password-error" required>
+                        <button type="button" class="sp-input-btn" data-toggle-password="login-password" aria-controls="login-password" aria-pressed="false">Show</button>
                     </div>
+                    <div class="invalid-feedback d-block" id="login-password-error" hidden></div>
                 </div>
                 <div class="sp-login-row">
                     <div class="form-check m-0">
@@ -86,23 +86,28 @@ $seeded = [
                     </div>
                     <button type="button" class="sp-link-btn" id="forgot-btn" aria-expanded="false" aria-controls="forgot-note">Forgot password?</button>
                 </div>
-                <p class="sp-login-note" id="forgot-note" hidden>Ask the IT Program office to reset your password, or use <strong>Continue with Google</strong>.</p>
+                <p class="sp-login-note" id="forgot-note" hidden>Ask the IT Program office (the admin) to reset your password<?= $googleReady ? ', or use <strong>Continue with Google</strong> if your email is a Google account' : '' ?>.</p>
                 <?php if (!empty($captchaKey)): ?>
                     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
                     <div class="g-recaptcha" data-sitekey="<?= e($captchaKey) ?>" data-theme="dark"></div>
                 <?php endif; ?>
                 <button type="submit" class="btn btn-primary sp-login-main">Sign in <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-                <p class="sp-login-note" id="password-note" role="status" hidden>
-                    Password sign-in is not switched on yet. Use <strong>Continue with Google</strong><?= $devLogin ? ' or the Test login below' : '' ?>.
-                </p>
             </form>
 
-            <div class="sp-login-or" aria-hidden="true"><span>or</span></div>
+            <p class="sp-login-switch">New to SPACE? <a href="<?= e(url('/register')) ?>">Create an account</a></p>
 
-            <!-- 2. Google -->
-            <a class="btn sp-login-google" href="<?= e(url('/auth/google')) ?>" id="google-link">
-                <i class="bi bi-google" aria-hidden="true"></i>Continue with Google
-            </a>
+            <?php if ($googleReady): ?>
+            <!-- 2. Google: only when the keys are set; hidden again by the script below when offline -->
+            <div id="google-block">
+                <div class="sp-login-or" aria-hidden="true"><span>or</span></div>
+                <a class="btn sp-login-google" href="<?= e(url('/auth/google')) ?>" id="google-link">
+                    <i class="bi bi-google" aria-hidden="true"></i>Continue with Google
+                </a>
+            </div>
+            <p class="sp-login-offline" id="offline-note" role="status" hidden>
+                <i class="bi bi-wifi-off" aria-hidden="true"></i>You are in offline mode. Sign in with your email and password.
+            </p>
+            <?php endif; ?>
 
             <p class="sp-login-foot">Trouble signing in? <span>Contact the IT Program office</span></p>
         </div>
@@ -131,17 +136,10 @@ $seeded = [
     <?php endif; ?>
 </div>
 
+<script src="<?= e(url('/assets/js/auth-rules.js')) ?>?v=<?= e((string) @filemtime(__DIR__ . '/../../../public/assets/js/auth-rules.js')) ?>"></script>
 <script>
     (function () {
-        // Show / hide the password
-        var pass = document.getElementById('login-password');
-        var toggle = document.getElementById('toggle-password');
-        toggle.addEventListener('click', function () {
-            var show = pass.type === 'password';
-            pass.type = show ? 'text' : 'password';
-            toggle.textContent = show ? 'Hide' : 'Show';
-            toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
-        });
+        var A = window.SPACE.auth;
 
         // "Forgot password?" shows a short note
         var forgot = document.getElementById('forgot-btn');
@@ -151,21 +149,45 @@ $seeded = [
             forgot.setAttribute('aria-expanded', note.hidden ? 'false' : 'true');
         });
 
-        // "Remember me" also applies to Google sign-in (GET /auth/google?remember=1)
-        var remember = document.getElementById('remember');
+        // Check the two boxes before sending, with the server's own words.
+        // (The server checks again; this only saves a page reload.)
+        var form = document.getElementById('password-form');
+        var email = document.getElementById('login-email');
+        var pass = document.getElementById('login-password');
+        form.addEventListener('submit', function (event) {
+            var value = email.value.trim();
+            var emailError = value === '' ? A.MSG.required('Email')
+                : (value.indexOf('@') === -1 ? A.MSG.emailNotId : A.checkEmail(value));
+            var passError = pass.value === '' ? A.MSG.required('Password') : '';
+            A.setFieldError(email, emailError);
+            A.setFieldError(pass, passError);
+            if (emailError || passError) {
+                event.preventDefault();
+                (emailError ? email : pass).focus();
+            }
+        });
+        [email, pass].forEach(function (input) {
+            input.addEventListener('input', function () { A.setFieldError(input, ''); });
+        });
+
+        // Google: "Remember me" also applies (GET /auth/google?remember=1),
+        // and the button is hidden while the computer has no internet.
         var google = document.getElementById('google-link');
+        if (!google) return;
+        var remember = document.getElementById('remember');
         var googleBase = google.getAttribute('href');
         remember.addEventListener('change', function () {
             google.setAttribute('href', googleBase + (remember.checked ? '?remember=1' : ''));
         });
-
-        // Until the back end has POST /login, explain instead of sending the form.
-        var form = document.getElementById('password-form');
-        form.addEventListener('submit', function (event) {
-            if (form.getAttribute('data-ready') !== '1') {
-                event.preventDefault();
-                document.getElementById('password-note').hidden = false;
-            }
-        });
+        var block = document.getElementById('google-block');
+        var offline = document.getElementById('offline-note');
+        var showOnline = function () {
+            var online = navigator.onLine !== false;
+            block.hidden = !online;
+            offline.hidden = online;
+        };
+        window.addEventListener('online', showOnline);
+        window.addEventListener('offline', showOnline);
+        showOnline();
     })();
 </script>

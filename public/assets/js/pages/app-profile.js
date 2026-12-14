@@ -8,7 +8,8 @@
  *   - Theme / view         PUT  /api/v1/me/preferences       (the back end sets the cookies)
  *   - My QR                GET  /api/v1/me/qr, POST /api/v1/me/qr/reset
  *   - My schedule (grid)   GET  /api/v1/me/schedule?week_of=<today>  (students)  or  /api/v1/me/timetable?week_of=<today> (teachers)
- *   - ☰ menu               a Bootstrap side panel (#profile-menu): Edit profile / Settings / My QR, one at a time
+ *   - Set / change password PUT /api/v1/me/password       (rules checked first by auth-rules.js)
+ *   - ☰ menu               a Bootstrap side panel (#profile-menu): Edit profile / Settings / Password / My QR, one at a time
  * Every API error is shown on the page (never silent).
  */
 (function () {
@@ -196,6 +197,85 @@
     });
   }
 
+  // ---------- Password: set (Google accounts, no password yet) or change ----------
+  // PUT /me/password  {password, password_confirm}                       when has_password is false
+  //                   {current_password, password, password_confirm}     when has_password is true
+  function initPassword() {
+    var form = document.getElementById('password-form');
+    var A = window.SPACE.auth;
+    if (!form || !A) return;
+    var current = document.getElementById('pw-current');
+    var pw = document.getElementById('pw-new');
+    var confirm = document.getElementById('pw-confirm');
+    var status = form.querySelector('[data-pw-status]');
+    var submit = form.querySelector('[data-pw-submit]');
+    var hasPassword = function () { return form.getAttribute('data-has-password') === '1'; };
+    var setStatus = function (text, kind) { status.textContent = text; status.className = 'me-auto small' + (kind ? ' text-' + kind : ''); };
+
+    [current, pw, confirm].forEach(function (input) {
+      input.addEventListener('input', function () { A.setFieldError(input, ''); setStatus('', ''); });
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      // Same rules as the server, with its words (the server checks again).
+      var errors = {
+        current: hasPassword() && current.value === '' ? 'Type your current password.' : '',
+        pw: A.checkPassword(pw.value),
+        confirm: confirm.value === pw.value ? '' : A.MSG.mismatch
+      };
+      A.setFieldError(current, errors.current);
+      A.setFieldError(pw, errors.pw);
+      A.setFieldError(confirm, errors.confirm);
+      var bad = errors.current ? current : (errors.pw ? pw : (errors.confirm ? confirm : null));
+      if (bad) { bad.focus(); return; }
+
+      var body = { password: pw.value, password_confirm: confirm.value };
+      if (hasPassword()) body.current_password = current.value;
+      submit.disabled = true;
+      setStatus('Saving…', 'body-secondary');
+      shell.call('PUT', '/me/password', body).then(function (res) {
+        submit.disabled = false;
+        if (!res.ok) {
+          var f = res.error.fields || {};
+          var first = function (x) { return x ? [].concat(x)[0] : ''; };
+          A.setFieldError(current, first(f.current_password));
+          A.setFieldError(pw, first(f.password));
+          A.setFieldError(confirm, first(f.password_confirm));
+          setStatus(res.error.fields ? 'Check the fields marked in red.' : (res.error.message || 'Could not save.'), 'danger');
+          var target = form.querySelector('.is-invalid');
+          if (target) target.focus();
+          return;
+        }
+        var wasSet = !hasPassword();
+        form.reset();
+        form.querySelectorAll('[data-pw-rules]').forEach(function (list) {
+          list.querySelectorAll('li').forEach(function (li) {
+            li.classList.remove('is-met');
+            var icon = li.querySelector('.bi'); if (icon) icon.className = 'bi bi-circle';
+          });
+        });
+        setStatus(wasSet ? 'Password set. You can now sign in with your email and password.' : 'Password changed.', 'success');
+        if (wasSet) {
+          // From now on this account has a password: switch the panel to "Change password".
+          form.setAttribute('data-has-password', '1');
+          form.querySelector('[data-pw-current]').hidden = false;
+          submit.textContent = 'Change password';
+          var item = document.querySelector('[data-menu-open="password"]');
+          if (item) item.setAttribute('data-title', 'Change password');
+          var openTitle = document.querySelector('#profile-menu [data-menu-title]');
+          if (openTitle) openTitle.textContent = 'Change password';
+          var label = document.querySelector('[data-pw-menu-label]');
+          if (label) label.textContent = 'Change password';
+          var hint = document.querySelector('[data-pw-menu-hint]');
+          if (hint) hint.textContent = 'Sign in with your email and password';
+          var intro = document.querySelector('[data-pw-intro]');
+          if (intro) intro.textContent = 'Type your current password, then the new one. Other devices that remembered you will need to sign in again.';
+        }
+      });
+    });
+  }
+
   // ---------- ☰ menu: list first, then one panel with a Back button ----------
   function initMenu() {
     var menu = document.getElementById('profile-menu');
@@ -272,6 +352,7 @@
     initSettings();
     loadQr();
     initQrReset();
+    initPassword();
     initMenu();
     loadWeek();
   });

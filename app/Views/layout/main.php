@@ -3,7 +3,7 @@
  * SPACE — simple layout (owner: FE-1).
  * ------------------------------------------------------------------
  * Used by the pages that are NOT inside the app shell:
- *   /login (auth/login.php), /profile (profile/form.php), /demo/state (demo/state.php).
+ *   /login (auth/login.php), /register (auth/register.php), /profile (profile/form.php), /demo/state (demo/state.php).
  * Same look as layout/app.php (header, campus photo, woven stripe), but without
  * menus, because the user is not logged in yet or has not finished the profile.
  *
@@ -23,8 +23,9 @@ $logoFile  = is_file("$publicDir/assets/img/space-logo.png") ? 'img/space-logo.p
 $photoFile = is_file("$publicDir/assets/img/campus.jpg") ? 'img/campus.jpg' : null;
 $theme     = Cookie::getTheme();
 $flash     = $flash ?? [];
-// The login page has its own full-screen design (no header). AuthController::loginPage()
-// is the only page that passes $devLogin, so that is how this layout knows it is the login page.
+// The login and sign-up pages have their own full-screen design (no header).
+// AuthController::loginPage() and ::registerPage() are the only ones that pass $devLogin,
+// so that is how this layout knows it is one of them.
 $isLogin   = isset($devLogin);
 ?>
 <!DOCTYPE html>
@@ -50,6 +51,18 @@ $isLogin   = isset($devLogin);
 <?php if ($isLogin): ?>
 <body class="sp-app sp-login-page">
 <main id="main">
+    <?php
+    // Sign-up page: the field errors ($errors) are already shown under each field,
+    // so they are not repeated here; one short line points to them instead.
+    $fieldMessages = [];
+    foreach ((array) ($errors ?? []) as $list) {
+        foreach ((array) $list as $m) { $fieldMessages[] = (string) $m; }
+    }
+    if ($fieldMessages && isset($flash['error'])) {
+        $flash['error'] = array_values(array_diff((array) $flash['error'], $fieldMessages));
+        array_unshift($flash['error'], 'Please fix the fields marked below.');
+    }
+    ?>
     <?php foreach ($flash as $type => $messages): foreach ((array) $messages as $m): ?>
         <?php $kind = ['error' => 'danger', 'success' => 'success', 'warning' => 'warning'][$type] ?? 'info'; ?>
         <div class="alert alert-<?= e($kind) ?> sp-login-flash" role="<?= $kind === 'danger' ? 'alert' : 'status' ?>"><?= e($m) ?></div>
