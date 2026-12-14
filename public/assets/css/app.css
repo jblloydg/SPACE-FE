@@ -1042,3 +1042,77 @@ a.sp-notif-row-title:hover { text-decoration: underline; color: var(--sp-link); 
 .sp-menu-section .sp-card-head { justify-content: flex-start; }
 .sp-menu-section .sp-form-actions { position: sticky; bottom: -1rem; padding: 0.75rem 0; background: var(--sp-surface); border-top: 1px solid var(--sp-line-soft); }
 .sp-menu-section .sp-qr svg { width: min(100%, 16rem); }
+
+/* ================================================================
+   FE-2 staff pages (faculty, adviser, Program Head, admin)
+   ================================================================ */
+.sp-page-help { display: flex; align-items: flex-start; gap: 0.5rem; margin: -0.5rem 0 1rem; color: var(--sp-muted); font-size: 0.875rem; }
+.sp-legend-swatch.is-moved { background: var(--sp-warn-soft); border-color: var(--sp-warn-line); }
+
+/* "Manage this class" window (class-manage.js) */
+.sp-cm { display: flex; flex-direction: column; gap: 1rem; }
+.sp-cm .sp-detail-chips { margin-bottom: 0; }
+.sp-cm-tabs { width: 100%; }
+.sp-cm-tabs button { flex: 1 1 0; justify-content: center; }
+.sp-cm-form { display: flex; flex-direction: column; gap: 0.875rem; margin-top: 0.875rem; }
+.sp-cm-help { margin: 0; font-size: 0.875rem; color: var(--sp-muted); }
+.sp-cm-scope { margin: 0; display: flex; flex-direction: column; gap: 0.375rem; }
+.sp-cm-scope legend { float: none; margin-bottom: 0.25rem; }
+.sp-cm-times { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.sp-cm-submit { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+.sp-cm-submit [data-cm-status] { margin-right: auto; }
+.sp-cm-none { margin: 0; padding: 0.75rem; border-radius: var(--sp-radius-sm); background: var(--sp-surface-2); color: var(--sp-muted); font-size: 0.875rem; }
+.sp-cm-none .bi { margin-right: 0.25rem; }
+
+/* Faculty dashboard: "Needs you" rows and teaching-load numbers */
+.sp-needs { display: flex; flex-direction: column; gap: 0.5rem; }
+.sp-need {
+  display: flex; align-items: center; gap: 0.75rem; min-height: var(--sp-tap); padding: 0.5rem 0.75rem;
+  border: 1px solid var(--sp-line); border-radius: var(--sp-radius-sm); color: var(--sp-ink); text-decoration: none;
+}
+a.sp-need:hover, a.sp-need:focus-visible { border-color: var(--sp-orange); color: var(--sp-ink); }
+.sp-need-icon {
+  flex: 0 0 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sp-surface-2); color: var(--sp-muted);
+}
+.sp-need-icon.is-on { background: var(--sp-orange); color: var(--sp-orange-ink, #fff); }
+.sp-need-text { flex: 1 1 auto; min-width: 0; font-size: 0.875rem; }
+.sp-need-go { font-size: 0.8125rem; font-weight: 700; color: var(--sp-orange); white-space: nowrap; }
+.sp-load-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+.sp-load-num {
+  display: flex; flex-direction: column; align-items: center; padding: 0.625rem 0.25rem;
+  border-radius: var(--sp-radius-sm); background: var(--sp-surface-2);
+}
+.sp-load-value { font-family: var(--sp-font-display); font-size: 1.5rem; font-weight: 700; color: var(--sp-ink-strong); line-height: 1.1; }
+.sp-load-label { font-size: 0.75rem; color: var(--sp-muted); }
+
+/* Claim subjects */
+.sp-claim-tools { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.sp-claim-tabs { flex: 1 1 22rem; max-width: 30rem; }
+.sp-claim-tabs .badge { background: var(--sp-surface-3); color: inherit; font-weight: 700; }
+.sp-claim-tabs button[aria-pressed="true"] .badge { background: rgba(255, 255, 255, 0.2); }
+.sp-claim-search { flex: 1 1 22rem; display: flex; gap: 0.5rem; }
+.sp-claim-search .sp-input-icon { flex: 1 1 auto; }
+.sp-claim-search .sp-input-icon .form-control {   /* not the dark login style */
+  padding-left: 2.5rem; background-color: var(--sp-surface); border-color: var(--sp-line-strong); color: var(--sp-ink);
+}
+.sp-claim-search .sp-input-icon .form-control::placeholder { color: var(--sp-faint); }
+.sp-claim-search .sp-input-icon > .bi { color: var(--sp-faint); }
+.sp-claim-search .form-select { flex: 0 0 9rem; }
+.sp-claim-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.sp-claim-card { display: flex; flex-direction: row; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; }
+.sp-claim-main { flex: 1 1 22rem; min-width: 0; align-items: flex-start; display: flex; flex-direction: column; gap: 0.375rem; }
+.sp-claim-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.sp-claim-title { margin: 0; font-size: 1rem; font-weight: 700; }
+.sp-claim-meta { margin: 0; color: var(--sp-muted); font-size: 0.875rem; }
+.sp-claim-slots { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.125rem; font-size: 0.875rem; }
+.sp-claim-day { display: inline-block; min-width: 2.25rem; font-weight: 700; }
+.sp-claim-lock {
+  display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0; padding: 0.375rem 0.625rem;
+  border-radius: var(--sp-radius-sm); background: var(--sp-warn-soft); color: var(--sp-warn); font-size: 0.8125rem; font-weight: 600;
+}
+.sp-claim-lock.is-mine { background: var(--sp-surface-2); color: var(--sp-muted); }
+.sp-claim-error { color: var(--bs-danger-text-emphasis); font-size: 0.8125rem; }
+.sp-claim-action { flex: 0 0 auto; margin-left: auto; }
+.sp-claim-action .btn { min-width: 7rem; }
+@media (max-width: 36rem) { .sp-claim-action { flex: 1 1 100%; } .sp-claim-action .btn { width: 100%; } }
