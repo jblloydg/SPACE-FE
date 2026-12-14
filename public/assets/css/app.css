@@ -1167,3 +1167,103 @@ a.sp-need:hover, a.sp-need:focus-visible { border-color: var(--sp-orange); color
 .sp-slot-actions { display: flex; gap: 0.5rem; margin-left: auto; }
 .sp-fields-wide { grid-column: 1 / -1; }
 @media (max-width: 36rem) { .sp-slot-day, .sp-slot-time { flex-basis: auto; } .sp-slot-actions { flex: 1 1 100%; } .sp-slot-actions .btn { flex: 1 1 0; } }
+
+/* Attendance (faculty) */
+.sp-at-hint:empty { display: none; }
+.sp-at-class { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0; padding: 0.625rem 0.75rem; border-radius: var(--sp-radius-sm);
+  background: var(--sp-ok-soft); color: var(--sp-ok); font-size: 0.875rem; font-weight: 600; }
+.sp-at-class.is-warn { background: var(--sp-warn-soft); color: var(--sp-warn); }
+.sp-at-past { color: var(--sp-ink); text-decoration: none; align-items: center; }
+a.sp-at-past:hover .sp-list-title { color: var(--sp-orange); }
+.sp-at-summary { margin-bottom: 1.5rem; }
+.sp-at-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; font-size: 0.9375rem; }
+.sp-at-fact { display: inline-flex; align-items: center; gap: 0.375rem; }
+.sp-at-fact .bi { color: var(--sp-muted); }
+.sp-at-counts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sp-at-count { display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0.375rem 0.75rem; border-radius: 999px; background: var(--sp-surface-2); font-size: 0.875rem; }
+.sp-at-count strong { font-family: var(--sp-font-display); font-size: 1.125rem; }
+.sp-at-count[data-st="PRESENT"] { background: var(--sp-ok-soft); color: var(--sp-ok); }
+.sp-at-count[data-st="LATE"] { background: var(--sp-warn-soft); color: var(--sp-warn); }
+.sp-at-count[data-st="ABSENT"] { background: var(--sp-danger-soft); color: var(--sp-danger); }
+.sp-at-count[data-st="EXCUSED"] { background: var(--sp-info-soft); color: var(--sp-info); }
+.sp-at-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sp-at-search { flex: 0 1 14rem; }
+.sp-at-closed { margin: 0; padding: 0.5rem 0.75rem; border-radius: var(--sp-radius-sm); background: var(--sp-surface-2); color: var(--sp-muted); font-size: 0.875rem; }
+.sp-at-qrmode { width: 100%; }
+.sp-at-qrmode button { font-size: 0.8125rem; }
+[data-scanner] { display: flex; flex-direction: column; gap: 0.75rem; }
+[data-scanner][hidden] { display: none; }
+
+/* Roll call: one row per student, four big marks (P L A E) */
+.sp-roll { list-style: none; margin: 0; padding: 0; }
+.sp-roll-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.625rem 0; border-top: 1px solid var(--sp-line-soft); }
+.sp-roll-row:first-child { border-top: 0; }
+.sp-roll-row[hidden] { display: none; }
+.sp-roll-row.is-saving { opacity: 0.6; }
+.sp-roll-who { flex: 1 1 12rem; min-width: 0; display: flex; flex-direction: column; }
+.sp-roll-name { font-weight: 600; }
+.sp-roll-sub { font-size: 0.8125rem; color: var(--sp-muted); }
+.sp-roll-marks { display: flex; gap: 0.375rem; }
+.sp-mark {
+  width: 2.75rem; height: 2.75rem; border-radius: 0.625rem; border: 1px solid var(--sp-line-strong);
+  background: var(--sp-surface); color: var(--sp-muted); font-weight: 800; font-size: 0.9375rem;
+}
+.sp-mark:hover:not(:disabled) { border-color: var(--sp-ink); color: var(--sp-ink); }
+.sp-mark:disabled { opacity: 0.55; }
+.sp-mark[aria-checked="true"][data-mark="PRESENT"] { background: #1f7a43; border-color: #1f7a43; color: #fff; }
+.sp-mark[aria-checked="true"][data-mark="LATE"] { background: #a85f00; border-color: #a85f00; color: #fff; }
+.sp-mark[aria-checked="true"][data-mark="ABSENT"] { background: #b3261e; border-color: #b3261e; color: #fff; }
+.sp-mark[aria-checked="true"][data-mark="EXCUSED"] { background: #3d4194; border-color: #3d4194; color: #fff; }
+@media (max-width: 36rem) { .sp-roll-marks { flex: 1 1 100%; } .sp-mark { flex: 1 1 0; } }
+
+/* My classes (faculty) */
+.sp-class-pick { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem; }
+.sp-class-tab {
+  flex: 0 1 16rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem; text-align: left;
+  padding: 0.75rem 1rem; border-radius: var(--sp-radius); border: 1px solid var(--sp-line); background: var(--sp-surface); color: var(--sp-ink);
+}
+.sp-class-tab span { font-size: 0.8125rem; color: var(--sp-muted); }
+.sp-class-tab:hover { border-color: var(--sp-orange); }
+.sp-class-tab.is-on { border-color: var(--sp-orange); box-shadow: 0 0 0 1px var(--sp-orange); }
+.sp-class-tab .sp-class-tab-count { color: var(--sp-orange); font-weight: 700; }
+.sp-class-tab .sp-class-tab-count:empty { display: none; }
+[data-class-view] { display: flex; flex-direction: column; gap: 1.5rem; }
+[data-class-view][hidden] { display: none; }
+.sp-list-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.sp-list-tools .form-control { width: 12rem; }
+.sp-roster th { font-size: 0.8125rem; color: var(--sp-muted); font-weight: 600; }
+.sp-roster td, .sp-roster th { background: transparent; }
+.sp-roster-no { color: var(--sp-faint); width: 2.5rem; }
+.sp-roster-name { display: block; font-weight: 600; }
+.sp-roster-email { display: block; font-size: 0.8125rem; color: var(--sp-muted); }
+.sp-tally { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+.sp-tally span { padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--sp-surface-2); }
+.sp-tally [data-st="PRESENT"] { background: var(--sp-ok-soft); color: var(--sp-ok); }
+.sp-tally [data-st="LATE"] { background: var(--sp-warn-soft); color: var(--sp-warn); }
+.sp-tally [data-st="ABSENT"] { background: var(--sp-danger-soft); color: var(--sp-danger); }
+.sp-tally [data-st="EXCUSED"] { background: var(--sp-info-soft); color: var(--sp-info); }
+@media (max-width: 36rem) { .sp-class-tab { flex: 1 1 100%; } .sp-list-tools { width: 100%; } .sp-list-tools .form-control { flex: 1 1 auto; width: auto; } }
+
+/* Petition classes (faculty) */
+.sp-petition-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; margin-bottom: 1.25rem; font-size: 0.8125rem; color: var(--sp-muted); }
+.sp-petition-flow span { padding: 0.25rem 0.625rem; border-radius: 999px; background: var(--sp-surface-2); }
+.sp-petition-flow span.is-you { background: var(--sp-orange); color: var(--sp-orange-ink); font-weight: 700; }
+.sp-petition-flow .bi { font-size: 0.75rem; }
+.sp-pt-meter { height: 0.375rem; max-width: 16rem; margin: 0.375rem 0 0.125rem; border-radius: 999px; background: var(--sp-surface-3); overflow: hidden; }
+.sp-pt-meter span { display: block; height: 100%; background: var(--sp-orange); border-radius: 999px; }
+.sp-pt-wait { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--sp-muted); }
+.sp-stack { display: flex; flex-direction: column; gap: 1.5rem; }
+@media (max-width: 36rem) {
+  /* Class list on phones: one stacked block per student instead of a wide table */
+  .sp-roster thead { display: none; }
+  .sp-roster, .sp-roster tbody { display: block; }
+  .sp-roster tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; padding: 0.75rem 0; border-top: 1px solid var(--sp-line-soft); }
+  .sp-roster tr:first-child { border-top: 0; }
+  .sp-roster td { display: block; padding: 0; border: 0; min-width: 0; }
+  .sp-roster td.sp-roster-no { display: none; }
+  .sp-roster td:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .sp-roster td:nth-child(3) { grid-column: 1; grid-row: 2; font-size: 0.8125rem; color: var(--sp-muted); }
+  .sp-roster td:nth-child(4) { grid-column: 1; grid-row: 3; }
+  .sp-roster td:nth-child(5) { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .sp-roster-email { overflow-wrap: anywhere; }
+}
