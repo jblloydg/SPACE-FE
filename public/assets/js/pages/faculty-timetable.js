@@ -16,6 +16,10 @@
   var entriesById = {};      // "2026-12-14-0" -> class entry (same ids as the grid buttons)
 
   function q(sel) { return document.querySelector(sel); }
+  function base() {
+    var m = document.querySelector('meta[name="space-base"]');
+    return m ? m.content.replace(/\/$/, '') : '';
+  }
   function addDays(iso, n) { var d = S.parseDate(iso); d.setDate(d.getDate() + n); return S.isoDate(d); }
   function fmt(iso, opts) { return S.parseDate(iso).toLocaleDateString('en-US', opts); }
 
@@ -132,7 +136,8 @@
           return '<div class="sp-list-item"><div class="sp-list-main">' +
             '<span class="sp-list-title">' + esc(o.subject_code) + ' · ' + esc(o.subject_title) + '</span>' +
             '<span class="sp-list-sub">' + esc(o.section_code) + ' · ' + esc(o.units) + ' units · ' + esc(o.enrolled_count) +
-              (Number(o.enrolled_count) === 1 ? ' student' : ' students') + '</span></div></div>';
+              (Number(o.enrolled_count) === 1 ? ' student' : ' students') + '</span></div>' +
+            '<a class="btn btn-outline-secondary btn-sm" href="' + esc(base() + '/faculty/slots?offering=' + o.offering_id) + '">Class times</a></div>';
         }).join('') + '</div>'
       : '<p class="sp-empty-line">You have no subjects yet. Claim one under <strong>Claim subjects</strong>.</p>';
   }

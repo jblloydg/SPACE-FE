@@ -1113,6 +1113,57 @@ a.sp-need:hover, a.sp-need:focus-visible { border-color: var(--sp-orange); color
 }
 .sp-claim-lock.is-mine { background: var(--sp-surface-2); color: var(--sp-muted); }
 .sp-claim-error { color: var(--bs-danger-text-emphasis); font-size: 0.8125rem; }
-.sp-claim-action { flex: 0 0 auto; margin-left: auto; }
+.sp-claim-action { flex: 0 0 auto; margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .sp-claim-action .btn { min-width: 7rem; }
-@media (max-width: 36rem) { .sp-claim-action { flex: 1 1 100%; } .sp-claim-action .btn { width: 100%; } }
+@media (max-width: 36rem) { .sp-claim-action { flex: 1 1 100%; } .sp-claim-action .btn { flex: 1 1 0; } }
+
+/* Room reservations (faculty) */
+.sp-res-tabs { margin-bottom: 1.25rem; max-width: 44rem; flex-wrap: wrap; }
+.sp-res-tabs button { flex: 1 1 9rem; }
+.sp-res-tabs .badge { background: var(--sp-surface-3); color: inherit; font-weight: 700; }
+.sp-res-tabs .badge:empty { display: none; }
+.sp-res-tabs button[aria-pressed="true"] .badge { background: rgba(255, 255, 255, 0.2); }
+[data-panel] { display: flex; flex-direction: column; gap: 1.5rem; }
+[data-panel][hidden] { display: none; }
+.sp-res-check { position: sticky; top: 1rem; }
+.sp-res-check [data-check] { display: flex; flex-direction: column; gap: 0.75rem; }
+.sp-res-check .sp-suggest { margin-top: 0; }
+.sp-request-actions { flex-wrap: wrap; justify-content: flex-end; }
+.sp-res-conflicts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; }
+.sp-res-conflict { display: flex; flex-direction: column; gap: 0.125rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--bs-danger); background: var(--sp-surface-2); border-radius: 0 var(--sp-radius-sm) var(--sp-radius-sm) 0; }
+.sp-res-who { font-size: 0.8125rem; font-weight: 600; color: var(--sp-muted); }
+.sp-res-actions { display: flex; flex-direction: column; gap: 0.5rem; }
+.sp-res-actions .btn { width: 100%; }
+.sp-res-note { margin: 0; font-size: 0.8125rem; color: var(--sp-muted); }
+.sp-res-chain-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 600; }
+.sp-res-chain-line .bi { color: var(--sp-orange); }
+.sp-inline-check { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--sp-muted); cursor: pointer; }
+.sp-inline-check .form-check-input { margin: 0; }
+
+/* Overwrite history: original → A → B */
+.sp-chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sp-chain-item { position: relative; display: flex; gap: 0.75rem; padding: 0 0 1rem; }
+.sp-chain-item:not(:last-child)::before { content: ""; position: absolute; left: 0.4375rem; top: 1.125rem; bottom: 0; width: 2px; background: var(--sp-line-strong); }
+.sp-chain-dot { flex: 0 0 1rem; height: 1rem; margin-top: 0.125rem; border-radius: 50%; background: var(--sp-orange); border: 3px solid var(--sp-surface); box-shadow: 0 0 0 1px var(--sp-orange); }
+.sp-chain-item.is-original .sp-chain-dot { background: var(--sp-surface); }
+.sp-chain-item.is-undone .sp-chain-dot { background: var(--sp-surface-3); box-shadow: 0 0 0 1px var(--sp-line-strong); }
+.sp-chain-item.is-undone strong { text-decoration: line-through; color: var(--sp-muted); }
+.sp-chain-item div { display: flex; flex-direction: column; gap: 0.125rem; font-size: 0.875rem; }
+.sp-chain-item div span { color: var(--sp-muted); font-size: 0.8125rem; }
+
+/* Weekly class times (faculty) */
+.sp-slot-list { display: flex; flex-direction: column; gap: 1rem; }
+.sp-slot-card.is-focus { border-color: var(--sp-orange); box-shadow: 0 0 0 1px var(--sp-orange); }
+.sp-slot-card .sp-card-head h2 { margin: 0; }
+.sp-slot-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sp-slot-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.625rem 0;
+  border-top: 1px solid var(--sp-line-soft); font-size: 0.9375rem;
+}
+.sp-slot-row:first-child { border-top: 0; }
+.sp-slot-day { flex: 0 0 6.5rem; font-weight: 700; }
+.sp-slot-time { flex: 0 0 10.5rem; }
+.sp-slot-room { flex: 1 1 6rem; color: var(--sp-muted); }
+.sp-slot-actions { display: flex; gap: 0.5rem; margin-left: auto; }
+.sp-fields-wide { grid-column: 1 / -1; }
+@media (max-width: 36rem) { .sp-slot-day, .sp-slot-time { flex-basis: auto; } .sp-slot-actions { flex: 1 1 100%; } .sp-slot-actions .btn { flex: 1 1 0; } }

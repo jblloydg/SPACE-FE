@@ -35,6 +35,7 @@ return [
     'faculty' => [
         ['dashboard',    'Dashboard',         'grid-1x2'],
         ['timetable',    'My schedule',       'calendar3'],
+        ['slots',        'Class times',       'clock'],
         ['attendance',   'Attendance',        'clipboard-check'],
         ['classes',      'My classes',        'people'],
         ['reservations', 'Room reservations', 'door-open'],

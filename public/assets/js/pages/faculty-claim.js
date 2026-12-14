@@ -125,7 +125,8 @@
       action = '<button type="button" class="btn btn-primary" data-claim="' + o.id + '"' + (busy ? ' disabled' : '') + '>' +
         '<i class="bi bi-hand-index" aria-hidden="true"></i> ' + (busy ? 'Wait…' : 'Claim') + '</button>';
     } else if (g === 'mine') {
-      action = '<button type="button" class="btn btn-outline-secondary" data-unclaim="' + o.id + '">Give up</button>';
+      action = '<a class="btn btn-outline-secondary" href="' + esc(base() + '/faculty/slots?offering=' + o.id) + '"><i class="bi bi-clock" aria-hidden="true"></i> Class times</a>' +
+        '<button type="button" class="btn btn-outline-secondary" data-unclaim="' + o.id + '">Give up</button>';
     }
     var who = g === 'taken' ? '<span class="sp-chip" data-status="CLOSED">Claimed by ' + esc(o.teacher_name || 'another teacher') + '</span>'
       : (g === 'mine' ? '<span class="sp-chip" data-status="APPROVED">You teach this</span>' : '<span class="sp-chip" data-status="OPEN">No teacher yet</span>');
