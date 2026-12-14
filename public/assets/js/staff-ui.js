@@ -128,8 +128,39 @@
     return null;
   }
 
+  // ---------- Report export buttons: CSV download + Google Sheets ----------
+  /**
+   * U.exportBar(box, report, params)  report = daily | teaching-load | faculty-activity | room-usage | petition-demand
+   *   CSV:    GET  /api/v1/exports/{report}?format=csv&…   (a plain download link; works without Google)
+   *   Sheets: POST /api/v1/exports/{report} {…}            (writes its own tab of the shared Google Sheet; 502 when Google is down)
+   * params() returns the current filters, e.g. {date: "2026-12-14"}.
+   */
+  function exportBar(box, report, params) {
+    if (!box) return;
+    box.innerHTML = '<a class="btn btn-outline-secondary btn-sm" data-export-csv href="#"><i class="bi bi-filetype-csv" aria-hidden="true"></i> CSV</a>' +
+      '<button type="button" class="btn btn-outline-secondary btn-sm" data-export-sheets><i class="bi bi-table" aria-hidden="true"></i> Google Sheets</button>';
+    var link = box.querySelector('[data-export-csv]');
+    var refresh = function () {
+      var p = params() || {}, qs = Object.keys(p).filter(function (k) { return p[k] !== '' && p[k] != null; })
+        .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]); }).join('&');
+      link.href = base() + '/api/v1/exports/' + report + '?format=csv' + (qs ? '&' + qs : '');
+    };
+    link.addEventListener('mouseenter', refresh); link.addEventListener('focus', refresh); link.addEventListener('click', refresh);
+    refresh();
+    box.querySelector('[data-export-sheets]').addEventListener('click', function () {
+      var btn = this; btn.disabled = true;
+      shell().call('POST', '/exports/' + report, params() || {}).then(function (res) {
+        btn.disabled = false;
+        if (!res.ok) { shell().notice(errorText(res.error)); return; }
+        shell().notice('Sent to Google Sheets: tab "' + (res.data.tab || report) + '", ' + (res.data.rows || 0) + ' rows.', 'success');
+      });
+    });
+    return { refresh: refresh };
+  }
+
   window.SPACE = window.SPACE || {};
   window.SPACE.staff = {
+    exportBar: exportBar,
     listName: listName, timeText: timeText, dateText: dateText, base: base, dot: dot,
     errorText: errorText, errorBox: errorBox, dialog: dialog, stop: stop,
   };
