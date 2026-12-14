@@ -1,0 +1,136 @@
+/*
+ * SPACE — small helpers shared by the staff pages (owner: FE-2): batch adviser, Program Head, admin.
+ *
+ *   var U = SPACE.staff;
+ *   U.listName(row)        "Last, First M." from last_name / first_name / middle_name / suffix (CLAUDE.md §5)
+ *   U.timeText("13:30")    "1:30 PM"           U.dateText("2026-12-16") "Dec 16, 2026"
+ *   U.errorText(error)     one readable message from an API error (never shows raw database text)
+ *   U.errorBox(text)       red alert HTML
+ *   U.dialog({title, html, go, goClass, run(body) -> Promise(res), after(res), init(body)})
+ *                          one confirm/edit window for the whole page; field errors from the API are shown
+ *                          under elements with data-field-error="<field>" inside html
+ *   U.base()               the site's base path (for links)
+ *   U.dot(text)            adds the final period unless the text already ends with one
+ * Needs shell.js (SPACE.shell) and Bootstrap.
+ */
+(function () {
+  'use strict';
+
+  function shell() { return window.SPACE.shell; }
+  function esc(v) { return shell().esc(v); }
+
+  function listName(r) {
+    if (!r) return '';
+    var middle = (r.middle_name || '').trim();
+    return (r.last_name || '') + ', ' + (r.first_name || '') + (middle ? ' ' + middle.charAt(0) + '.' : '') + (r.suffix ? ' ' + r.suffix : '');
+  }
+  function timeText(t) {
+    var p = String(t || '').slice(0, 5).split(':'), h = parseInt(p[0], 10), m = p[1] || '00';
+    if (isNaN(h)) return '';
+    var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    return h + ':' + m + ' ' + ap;
+  }
+  function dateText(iso, opts) {
+    var p = String(iso || '').slice(0, 10).split('-');
+    if (p.length < 3) return '';
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', opts || { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  /** Ends a sentence with one period, even after a name like "One S." */
+  function dot(text) { text = String(text || ''); return /[.!?]$/.test(text) ? text : text + '.'; }
+  function base() { var m = document.querySelector('meta[name="space-base"]'); return m ? m.content.replace(/\/$/, '') : ''; }
+
+  /** Friendly text for an API error. Database details (fields.sql) are never shown. */
+  function errorText(err) {
+    err = err || {};
+    var f = err.fields || {};
+    var msgs = Object.keys(f).filter(function (k) { return k !== 'sql' && Array.isArray(f[k]); }).map(function (k) { return f[k].join(' '); });
+    if (msgs.length) return msgs.join(' ');
+    if (err.code === 'CONFLICT' && f.sql) {
+      if (/Duplicate/i.test(f.sql)) return 'That already exists.';
+      if (/foreign key|still used/i.test(f.sql + ' ' + (err.message || ''))) return 'It is still used by other records, so it cannot be removed.';
+    }
+    return err.message || 'Something went wrong.';
+  }
+  function errorBox(text) {
+    return '<div class="alert alert-danger mb-0" role="alert"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + esc(text) + '</div>';
+  }
+
+  // ---------- One window per page ----------
+  var modalEl = null, modal = null, current = null;
+  function build() {
+    modalEl = document.createElement('div');
+    modalEl.className = 'modal fade';
+    modalEl.id = 'staff-dialog';
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute('aria-labelledby', 'staff-dialog-title');
+    modalEl.setAttribute('aria-hidden', 'true');
+    modalEl.innerHTML =
+      '<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><form class="modal-content" novalidate>' +
+        '<div class="modal-header"><h2 class="modal-title fs-5" id="staff-dialog-title"></h2>' +
+          '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>' +
+        '<div class="modal-body" data-dialog-body></div>' +
+        '<div class="modal-footer"><span class="me-auto small text-danger" data-dialog-status role="status"></span>' +
+          '<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>' +
+          '<button type="submit" class="btn btn-primary" data-dialog-go>OK</button></div>' +
+      '</form></div>';
+    document.body.appendChild(modalEl);
+    modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modalEl.querySelector('form').addEventListener('submit', submit);
+    modalEl.addEventListener('hidden.bs.modal', function () { current = null; });
+  }
+  function dialog(opts) {
+    if (!modalEl) build();
+    current = opts;
+    modalEl.querySelector('#staff-dialog-title').textContent = opts.title || '';
+    var body = modalEl.querySelector('[data-dialog-body]');
+    body.innerHTML = opts.html || '';
+    var go = modalEl.querySelector('[data-dialog-go]');
+    go.textContent = opts.go || 'OK';
+    go.className = 'btn ' + (opts.goClass || 'btn-primary');
+    go.disabled = false;
+    go.hidden = !opts.run;
+    modalEl.querySelector('[data-dialog-status]').textContent = '';
+    modal.show();
+    if (opts.init) opts.init(body);
+  }
+  function submit(ev) {
+    ev.preventDefault();
+    if (!current || !current.run) return;
+    var opts = current, body = modalEl.querySelector('[data-dialog-body]'), go = modalEl.querySelector('[data-dialog-go]');
+    var status = modalEl.querySelector('[data-dialog-status]');
+    body.querySelectorAll('[data-field-error]').forEach(function (e) { e.textContent = ''; e.hidden = true; });
+    body.querySelectorAll('.is-invalid').forEach(function (e) { e.classList.remove('is-invalid'); });
+    status.textContent = '';
+    go.disabled = true;
+    Promise.resolve(opts.run(body)).then(function (res) {
+      go.disabled = false;
+      if (!res) return;                         // run() showed its own message (e.g. a missing field)
+      if (!res.ok) {
+        var f = (res.error && res.error.fields) || {}, placed = false;
+        Object.keys(f).forEach(function (k) {
+          var slot = body.querySelector('[data-field-error="' + k + '"]');
+          if (slot && Array.isArray(f[k])) {
+            slot.textContent = f[k].join(' '); slot.hidden = false; placed = true;
+            var input = body.querySelector('[name="' + k + '"]'); if (input) input.classList.add('is-invalid');
+          }
+        });
+        status.textContent = placed ? 'Check the fields marked in red.' : errorText(res.error);
+        return;
+      }
+      current = null;
+      modal.hide();
+      if (opts.after) opts.after(res);
+    });
+  }
+  /** For run(): show a message in the window and stop (returns nothing). */
+  function stop(text) {
+    if (modalEl) modalEl.querySelector('[data-dialog-status]').textContent = text;
+    return null;
+  }
+
+  window.SPACE = window.SPACE || {};
+  window.SPACE.staff = {
+    listName: listName, timeText: timeText, dateText: dateText, base: base, dot: dot,
+    errorText: errorText, errorBox: errorBox, dialog: dialog, stop: stop,
+  };
+})();

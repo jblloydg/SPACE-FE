@@ -43,8 +43,10 @@ return [
         ['petitions',    'Petition classes',  'megaphone'],
     ],
     'adviser' => [
-        ['dashboard', 'Dashboard', 'grid-1x2'],
-        ['sections',  'Sections',  'collection'],
+        ['dashboard', 'Dashboard',           'grid-1x2'],
+        ['sections',  'Sections',            'collection'],
+        ['offerings', 'Subjects & teachers', 'journal-bookmark'],
+        ['students',  'Students',            'people'],
     ],
     'program-head' => [
         ['dashboard',     'Dashboard',             'grid-1x2'],

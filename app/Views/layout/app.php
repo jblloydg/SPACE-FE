@@ -43,6 +43,15 @@ $activeRole = $user->activeRole();
 $roleCode   = $activeRole?->code() ?? '';
 $roleArea   = $activeRole ? ltrim($activeRole->dashboard(), '/') : 'app';
 
+// A person with two staff roles (e.g. Instructor + Batch Adviser) may open the other role's pages
+// (the server allows it). Then the sidebar and the panel name follow the page being viewed.
+$areaRole = ['faculty' => 'FACULTY', 'adviser' => 'BATCH_ADVISER', 'program-head' => 'PROGRAM_HEAD', 'admin' => 'ADMIN'][$area] ?? null;
+if ($areaRole !== null && $areaRole !== $roleCode && isset($user->roles()[$areaRole])) {
+    $activeRole = $user->roles()[$areaRole];
+    $roleCode   = $areaRole;
+    $roleArea   = $area;
+}
+
 // Students and mayors get the tab layout; everyone else gets the sidebar.
 $isStudentLayout = in_array($area, ['student', 'mayor'], true)
     || ($area === 'app' && in_array($roleCode, ['STUDENT', 'MAYOR'], true));
