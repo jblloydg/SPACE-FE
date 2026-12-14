@@ -8,7 +8,9 @@
  * In the ☰ menu on the right (a side panel):
  *   3. Edit profile    — PUT /api/v1/me/profile   (same rules as the first-login form)
  *   4. Settings        — PUT /api/v1/me/preferences {theme | view}  (saved in COOKIES)
- *   5. My QR           — GET /api/v1/me/qr, POST /api/v1/me/qr/reset (drawn in the browser)
+ *   5. Password        — PUT /api/v1/me/password: "Set a password" when has_password is false
+ *                        (made with Google), else "Change password" (needs the current one)
+ *   6. My QR           — GET /api/v1/me/qr, POST /api/v1/me/qr/reset (drawn in the browser)
  * The script is public/assets/js/pages/app-profile.js (the layout loads it by itself).
  * The first-login form (/profile) stays as it is; this page is for later changes.
  */
@@ -24,6 +26,15 @@ $years     = [1 => '1st year', 2 => '2nd year', 3 => '3rd year', 4 => '4th year'
 $theme     = Cookie::getTheme();          // light | dark | system
 $view      = Cookie::getPreferredView();  // day | week
 $v = static fn (?string $x) => e($x ?? '');
+$hasPassword = !empty($data['has_password']);  // false = made with Google, no password yet
+$pwRules = [
+    'length'  => '8 to 72 characters',
+    'upper'   => 'An uppercase letter',
+    'lower'   => 'A lowercase letter',
+    'number'  => 'A number',
+    'symbol'  => 'A symbol, like # or !',
+    'nospace' => 'No spaces',
+];
 ?>
 <div class="sp-page-head">
     <div>
@@ -32,7 +43,7 @@ $v = static fn (?string $x) => e($x ?? '');
     </div>
     <div class="sp-page-actions">
         <button type="button" class="btn btn-outline-secondary sp-icon-btn sp-profile-menu-btn" data-bs-toggle="offcanvas"
-                data-bs-target="#profile-menu" aria-controls="profile-menu" aria-label="Profile menu: edit profile, settings, My QR">
+                data-bs-target="#profile-menu" aria-controls="profile-menu" aria-label="Profile menu: edit profile, settings, password, My QR">
             <i class="bi bi-list" aria-hidden="true"></i>
         </button>
     </div>
@@ -87,7 +98,7 @@ $v = static fn (?string $x) => e($x ?? '');
         </section>
 </div>
 
-<!-- ☰ menu: Edit profile, Settings, My QR (a side panel that opens from the right) -->
+<!-- ☰ menu: Edit profile, Settings, Password, My QR (a side panel that opens from the right) -->
 <div class="offcanvas offcanvas-end sp-profile-menu" tabindex="-1" id="profile-menu" aria-labelledby="profile-menu-title">
     <div class="offcanvas-header">
         <button type="button" class="btn btn-outline-secondary sp-icon-btn" data-menu-back hidden aria-label="Back to the menu">
@@ -106,6 +117,11 @@ $v = static fn (?string $x) => e($x ?? '');
             <button type="button" class="sp-menu-item" data-menu-open="settings" data-title="Settings">
                 <i class="bi bi-gear" aria-hidden="true"></i>
                 <span><strong>Settings</strong><small>Theme and schedule view</small></span>
+                <i class="bi bi-chevron-right sp-shortcut-go" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="sp-menu-item" data-menu-open="password" data-title="<?= $hasPassword ? 'Change password' : 'Set a password' ?>">
+                <i class="bi bi-key" aria-hidden="true"></i>
+                <span><strong data-pw-menu-label><?= $hasPassword ? 'Change password' : 'Set a password' ?></strong><small data-pw-menu-hint><?= $hasPassword ? 'Sign in with your email and password' : 'So you can sign in without Google, even offline' ?></small></span>
                 <i class="bi bi-chevron-right sp-shortcut-go" aria-hidden="true"></i>
             </button>
             <button type="button" class="sp-menu-item" data-menu-open="qr" data-title="My QR">
@@ -211,6 +227,53 @@ $v = static fn (?string $x) => e($x ?? '');
         </section>
 
         </div>
+        <div class="sp-menu-panel" data-menu-panel="password" hidden>
+        <!-- Password: set (Google accounts) or change -->
+        <section class="sp-menu-section" aria-labelledby="password-title">
+            <h2 id="password-title" class="visually-hidden" data-pw-title><?= $hasPassword ? 'Change password' : 'Set a password' ?></h2>
+            <p class="small text-body-secondary m-0" data-pw-intro><?= $hasPassword
+                ? 'Type your current password, then the new one. Other devices that remembered you will need to sign in again.'
+                : 'You signed up with Google. Set a password so you can also sign in with your email and password, even with no internet.' ?></p>
+            <form id="password-form" class="sp-form-grid" data-has-password="<?= $hasPassword ? '1' : '0' ?>" novalidate>
+                <div data-pw-current<?= $hasPassword ? '' : ' hidden' ?>>
+                    <label class="form-label" for="pw-current">Current password</label>
+                    <div class="input-group">
+                        <input class="form-control" type="password" id="pw-current" name="current_password" maxlength="72"
+                               autocomplete="current-password" aria-describedby="pw-current-error">
+                        <button type="button" class="btn btn-outline-secondary" data-toggle-password="pw-current" aria-controls="pw-current" aria-pressed="false">Show</button>
+                    </div>
+                    <div class="invalid-feedback d-block" id="pw-current-error" hidden></div>
+                </div>
+                <div>
+                    <label class="form-label" for="pw-new">New password</label>
+                    <div class="input-group">
+                        <input class="form-control" type="password" id="pw-new" name="password" maxlength="72"
+                               autocomplete="new-password" aria-describedby="pw-new-rules pw-new-error" required>
+                        <button type="button" class="btn btn-outline-secondary" data-toggle-password="pw-new" aria-controls="pw-new" aria-pressed="false">Show</button>
+                    </div>
+                    <ul class="sp-pw-rules" id="pw-new-rules" data-pw-rules="pw-new" aria-label="Password rules">
+                        <?php foreach ($pwRules as $key => $label): ?>
+                            <li data-rule="<?= e($key) ?>"><i class="bi bi-circle" aria-hidden="true"></i><span class="visually-hidden">not yet: </span><?= e($label) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <div class="invalid-feedback d-block" id="pw-new-error" hidden></div>
+                </div>
+                <div>
+                    <label class="form-label" for="pw-confirm">Confirm new password</label>
+                    <div class="input-group">
+                        <input class="form-control" type="password" id="pw-confirm" name="password_confirm" maxlength="72"
+                               autocomplete="new-password" aria-describedby="pw-confirm-error" required>
+                        <button type="button" class="btn btn-outline-secondary" data-toggle-password="pw-confirm" aria-controls="pw-confirm" aria-pressed="false">Show</button>
+                    </div>
+                    <div class="invalid-feedback d-block" id="pw-confirm-error" hidden></div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="me-auto small" data-pw-status role="status"></span>
+                    <button type="submit" class="btn btn-primary" data-pw-submit><?= $hasPassword ? 'Change password' : 'Set password' ?></button>
+                </div>
+            </form>
+        </section>
+        </div>
         <div class="sp-menu-panel" data-menu-panel="qr" hidden>
         <!-- My QR -->
         <section class="sp-menu-section" aria-labelledby="qr-title">
@@ -244,3 +307,4 @@ $v = static fn (?string $x) => e($x ?? '');
 <script defer src="<?= e(url('/assets/vendor/qrcode/qrcode.js')) ?>"></script>
 <script defer src="<?= e(url('/assets/js/schedule-ui.js')) ?>"></script>
 <script defer src="<?= e(url('/assets/js/schedule-grid.js')) ?>"></script>
+<script defer src="<?= e(url('/assets/js/auth-rules.js')) ?>"></script>
