@@ -106,10 +106,11 @@ $seeded = [
                     <i class="bi bi-google" aria-hidden="true"></i>Continue with Google
                 </a>
             </div>
+            <?php endif; ?>
+            <!-- Offline mode: shown whenever there is no internet, with or without the Google keys -->
             <p class="sp-login-offline" id="offline-note" role="status" hidden>
                 <i class="bi bi-wifi-off" aria-hidden="true"></i>You are in offline mode. Sign in with your email and password.
             </p>
-            <?php endif; ?>
 
             <p class="sp-login-foot">Trouble signing in? <span>Contact the IT Program office</span></p>
         </div>
@@ -174,6 +175,7 @@ $seeded = [
 
         // Google: "Remember me" also applies (GET /auth/google?remember=1),
         // and the button shows only in online mode (SPACE.auth.watchOnline: Google really reachable).
+        A.watchOnline(document.getElementById('google-block'), document.getElementById('offline-note'));
         var google = document.getElementById('google-link');
         if (!google) return;
         var remember = document.getElementById('remember');
@@ -181,6 +183,5 @@ $seeded = [
         remember.addEventListener('change', function () {
             google.setAttribute('href', googleBase + (remember.checked ? '?remember=1' : ''));
         });
-        A.watchOnline(document.getElementById('google-block'), document.getElementById('offline-note'));
     })();
 </script>

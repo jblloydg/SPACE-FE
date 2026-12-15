@@ -113,12 +113,12 @@
      * Checked again when the network changes, when the tab comes back, and every 30 seconds.
      */
     function watchOnline(block, note) {
-        if (!block || !note) return;
+        if (!note) return;                 // block may be null: no Google keys here, only the offline note
         var timer = null, seq = 0;
         function show(online) {
-            block.hidden = !online;
+            if (block) block.hidden = !online;
             note.hidden = online;
-            block.setAttribute('data-mode', online ? 'online' : 'offline');
+            document.documentElement.setAttribute('data-net', online ? 'online' : 'offline');
         }
         function check() {
             var mine = ++seq;
@@ -139,7 +139,7 @@
                 img.src = url;
             }
         }
-        block.hidden = true;               // nothing flashes before the first check
+        if (block) block.hidden = true;    // nothing flashes before the first check
         note.hidden = true;
         window.addEventListener('online', check);
         window.addEventListener('offline', check);

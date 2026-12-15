@@ -149,10 +149,11 @@ $rules = [
                     <i class="bi bi-google" aria-hidden="true"></i>Sign up with Google
                 </a>
             </div>
+            <?php endif; ?>
+            <!-- Offline mode: shown whenever there is no internet, with or without the Google keys -->
             <p class="sp-login-offline" id="offline-note" role="status" hidden>
                 <i class="bi bi-wifi-off" aria-hidden="true"></i>You are in offline mode. Sign up with your email and a password.
             </p>
-            <?php endif; ?>
 
             <p class="sp-login-foot">After this you fill in your profile: full name and Student ID.</p>
         </div>
