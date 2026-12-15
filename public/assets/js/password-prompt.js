@@ -1,9 +1,11 @@
 /**
- * SPACE — ask Google-only accounts to set a password (owner: FE-1/FE-2). Loaded by layout/app.php on every page.
+ * SPACE — ask Google-only accounts to set a password (owner: FE-1/FE-2).
  * ---------------------------------------------------------------------------------------------
+ * Loaded by layout/app.php (every app page) and by layout/main.php when someone is signed in (the
+ * profile form a brand-new Google account sees first).
  * Someone who signs in with Google has no password in S.P.A.C.E (GET /me → "has_password": false),
  * so they could not sign in when the computer is offline. Right after such a sign-in (the first page
- * they open, usually their dashboard after the profile form), this window asks them to set one:
+ * they open: the profile form for a brand-new account, otherwise their dashboard), this window asks them to set one:
  *   PUT /api/v1/me/password {"password", "password_confirm"}   (no current password needed the first time)
  * "Later" closes it for this browser session; it asks again at the next sign-in. It never shows when
  * has_password is true or missing (a back end without email + password sign-in), and not on My profile,
@@ -15,6 +17,41 @@
   var LATER_KEY = 'sp-pw-prompt-later';
   var RULES = [['length', '8 to 72 characters'], ['upper', 'An uppercase letter'], ['lower', 'A lowercase letter'],
     ['number', 'A number'], ['symbol', 'A symbol, like # or !'], ['nospace', 'No spaces']];
+
+  // layout/main.php (the profile form right after the first Google sign-in) has no shell.js:
+  // these three small helpers do the same job there (same CSRF header, same answer envelope).
+  function miniShell() {
+    var meta = function (n) { var el = document.querySelector('meta[name="' + n + '"]'); return el ? el.getAttribute('content') : ''; };
+    return {
+      esc: function (v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      },
+      call: function (method, path, body) {
+        var headers = { Accept: 'application/json' };
+        if (body) headers['Content-Type'] = 'application/json';
+        if (method !== 'GET') headers['X-CSRF-Token'] = meta('csrf-token');
+        return fetch(base() + '/api/v1' + path, { method: method, headers: headers, credentials: 'same-origin', body: body ? JSON.stringify(body) : undefined })
+          .then(function (res) {
+            if (res.status === 204) return { ok: true, data: null, meta: {} };
+            return res.json().catch(function () { return { ok: false, error: { message: 'Unexpected answer from the server (' + res.status + ').' } }; });
+          })
+          .catch(function () { return { ok: false, error: { message: 'Cannot reach the server. Check your connection.' } }; });
+      },
+      notice: function (text, kind) {
+        var box = document.createElement('div');
+        box.className = 'alert alert-' + (kind || 'danger') + ' position-fixed bottom-0 start-50 translate-middle-x mb-4 shadow';
+        box.style.zIndex = 2000;
+        box.style.maxWidth = 'calc(100vw - 2rem)';
+        box.setAttribute('role', kind === 'success' ? 'status' : 'alert');
+        box.textContent = text;
+        document.body.appendChild(box);
+        setTimeout(function () { box.remove(); }, 5000);
+      },
+    };
+  }
+  function shellOf() { return (window.SPACE && window.SPACE.shell) || miniShell(); }
 
   function later() { try { return sessionStorage.getItem(LATER_KEY) === '1'; } catch (e) { return false; } }
   function setLater() { try { sessionStorage.setItem(LATER_KEY, '1'); } catch (e) { /* storage blocked: it just asks again */ } }
@@ -46,7 +83,7 @@
   }
 
   function open(me) {
-    var shell = window.SPACE.shell, A = window.SPACE.auth, esc = shell.esc;
+    var shell = shellOf(), A = window.SPACE.auth, esc = shell.esc;
     var el = document.createElement('div');
     el.className = 'modal fade';
     el.id = 'pw-prompt';
@@ -115,8 +152,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var shell = window.SPACE && window.SPACE.shell;
-    if (!shell || !window.bootstrap || later()) return;
+    var shell = shellOf();
+    if (!window.bootstrap || later()) return;
     var body = document.body;
     if (body.getAttribute('data-area') === 'app' && body.getAttribute('data-page') === 'profile') return; // has its own panel
     shell.call('GET', '/me').then(function (res) {

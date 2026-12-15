@@ -13,6 +13,9 @@
  */
 
 use App\Core\Cookie;
+use App\Core\Csrf;
+use App\Core\Session;
+use App\Core\View;
 
 $publicDir = __DIR__ . '/../../../public';
 $asset = static function (string $path) use ($publicDir): string {
@@ -27,6 +30,9 @@ $flash     = $flash ?? [];
 // AuthController::loginPage() and ::registerPage() are the only ones that pass $devLogin,
 // so that is how this layout knows it is one of them.
 $isLogin   = isset($devLogin);
+// Signed in but outside the app shell (the profile form right after the first Google sign-in):
+// load password-prompt.js here too, so a brand-new Google account is asked for a password at once.
+$signedIn  = !$isLogin && Session::userId() !== null;
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="<?= e($theme) ?>">
@@ -47,6 +53,12 @@ $isLogin   = isset($devLogin);
     <link rel="stylesheet" href="<?= e($asset('vendor/bootstrap-icons/bootstrap-icons.min.css')) ?>">
     <link rel="stylesheet" href="<?= e($asset('css/theme.css')) ?>">
     <link rel="stylesheet" href="<?= e($asset('css/app.css')) ?>">
+    <?php if ($signedIn): ?>
+    <meta name="space-base" content="<?= e(View::basePath()) ?>">
+    <meta name="csrf-token" content="<?= e(Csrf::token()) ?>">
+    <script defer src="<?= e($asset('vendor/bootstrap/js/bootstrap.bundle.min.js')) ?>"></script>
+    <script defer src="<?= e($asset('js/password-prompt.js')) ?>"></script>
+    <?php endif; ?>
 </head>
 <?php if ($isLogin): ?>
 <body class="sp-app sp-login-page">
