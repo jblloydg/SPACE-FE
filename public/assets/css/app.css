@@ -1421,3 +1421,14 @@ a.sp-stat-link:hover, a.sp-stat-link:focus-visible { border-color: var(--sp-oran
 .sp-audit-details { overflow-wrap: anywhere; }
 .sp-audit-meta { font-size: 0.75rem; color: var(--sp-faint); overflow-wrap: anywhere; }
 @media (max-width: 36rem) { .sp-audit-item { flex-direction: column; gap: 0.125rem; } .sp-audit-time { flex: none; } .sp-audit-filters .form-control[type="number"] { flex: 1 1 100%; } }
+
+/* System name S.P.A.C.E and its meaning: the first letter of each key word in orange */
+.sp-ini { color: var(--sp-orange); font-weight: 800; }
+.sp-brand-meaning { font-size: 0.8125rem; color: #e8e8e8; letter-spacing: 0.01em; white-space: nowrap; }
+.sp-brand-meaning .sp-ini { font-size: 0.9375rem; }
+.sp-login-meaning { text-align: center; margin: 0.25rem 0 0; font-size: 0.875rem; color: #e8e8e8; text-wrap: balance; }
+.sp-login-meaning .sp-ini { font-size: 1rem; }
+.sp-offcanvas-brand { display: flex; flex-direction: column; gap: 0.125rem; }
+.sp-offcanvas-brand .sp-brand-meaning { color: var(--sp-muted); font-size: 0.75rem; white-space: normal; }
+/* Tablets and phones: the header is narrow, so the meaning shows in the menu and on the sign-in page instead */
+@media (max-width: 61.98em) { .sp-brand-text > .sp-brand-meaning { display: none; } }

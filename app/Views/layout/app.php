@@ -126,7 +126,7 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title><?= e($title) ?> · SPACE</title>
+    <title><?= e($title) ?> · S.P.A.C.E</title>
     <meta name="space-base" content="<?= e(View::basePath()) ?>">
     <meta name="csrf-token" content="<?= e($csrfToken) ?>">
     <meta name="space-use-mocks" content="off">
@@ -177,7 +177,8 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
                 <span class="sp-logo sp-logo-fallback" aria-hidden="true">IT</span>
             <?php endif; ?>
             <span class="sp-brand-text">
-                <span class="sp-brand-name">SPACE</span>
+                <span class="sp-brand-name">S.P.A.C.E</span>
+                <span class="sp-brand-meaning"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span>
                 <span class="sp-brand-panel"><?= e($panelName) ?></span>
                 <span class="sp-brand-sub"><?= $isStudentLayout ? 'FaCET · DOrSU' : 'Information Technology Program · FaCET · DOrSU' ?></span>
             </span>
@@ -221,7 +222,7 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
                 </button>
                 <div class="dropdown-menu dropdown-menu-end">
                     <?php if (count($user->roles()) > 1): ?>
-                        <h6 class="dropdown-header">Use SPACE as</h6>
+                        <h6 class="dropdown-header">Use S.P.A.C.E as</h6>
                         <?php foreach ($user->roles() as $code => $role): ?>
                             <button class="dropdown-item<?= $code === $roleCode ? ' active' : '' ?>" type="button"
                                     data-role-choice="<?= e($code) ?>" data-target="<?= e($roleTargets[$code]) ?>"
@@ -276,7 +277,7 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
     <!-- ================= Staff sidebar (drawer on phones) ================= -->
     <aside class="sp-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sp-nav" aria-label="Menu">
         <div class="offcanvas-header d-lg-none">
-            <span class="sp-display fs-5">SPACE</span>
+            <span class="sp-offcanvas-brand"><span class="sp-display fs-5">S.P.A.C.E</span><span class="sp-brand-meaning"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span></span>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sp-nav" aria-label="Close menu"></button>
         </div>
         <div class="offcanvas-body">

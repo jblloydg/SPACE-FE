@@ -33,7 +33,7 @@ $isLogin   = isset($devLogin);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title><?= e($pageTitle ?? 'SPACE') ?></title>
+    <title><?= e($pageTitle ?? 'S.P.A.C.E') ?></title>
     <script>
         (function () {
             var t = document.documentElement.getAttribute('data-theme');
@@ -87,7 +87,8 @@ $isLogin   = isset($devLogin);
                     <span class="sp-logo sp-logo-fallback" aria-hidden="true">IT</span>
                 <?php endif; ?>
                 <span class="sp-brand-text">
-                    <span class="sp-brand-name">SPACE</span>
+                    <span class="sp-brand-name">S.P.A.C.E</span>
+                    <span class="sp-brand-meaning"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span>
                     <span class="sp-brand-panel">Information Technology Program</span>
                     <span class="sp-brand-sub">FaCET · DOrSU</span>
                 </span>

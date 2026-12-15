@@ -26,7 +26,7 @@ $css = static function (string $p): string {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($status) ?> · SPACE</title>
+    <title><?= e($status) ?> · S.P.A.C.E</title>
     <script>
         if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
             document.documentElement.setAttribute('data-bs-theme', 'dark');
@@ -41,7 +41,7 @@ $css = static function (string $p): string {
     <header class="sp-header">
         <div class="sp-header-inner">
             <a class="sp-brand" href="<?= e(url('/')) ?>">
-                <span class="sp-brand-text"><span class="sp-brand-name">SPACE</span><span class="sp-brand-panel">Information Technology Program</span></span>
+                <span class="sp-brand-text"><span class="sp-brand-name">S.P.A.C.E</span><span class="sp-brand-meaning"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span><span class="sp-brand-panel">Information Technology Program</span></span>
             </a>
         </div>
     </header>
@@ -54,7 +54,7 @@ $css = static function (string $p): string {
             <?php if ($message !== '' && $message !== $heading): ?>
                 <p class="m-0 small"><?= e($message) ?></p>
             <?php endif; ?>
-            <a class="btn btn-primary" href="<?= e(url('/')) ?>">Back to SPACE</a>
+            <a class="btn btn-primary" href="<?= e(url('/')) ?>">Back to S.P.A.C.E</a>
         </section>
     </main>
 </div>

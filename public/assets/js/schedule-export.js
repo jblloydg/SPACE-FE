@@ -119,9 +119,10 @@
     ctx.fillStyle = C.charcoal; ctx.fillRect(0, 0, W, 50);
     stripe(ctx, 0, 50, W, 4, 14);
     ctx.fillStyle = '#ffffff'; font(ctx, 700, 20, DISPLAY); ctx.textBaseline = 'alphabetic';
-    ctx.fillText('SPACE', M, 32);
+    ctx.fillText('S.P.A.C.E', M, 32);
+    var nameW = ctx.measureText('S.P.A.C.E').width;
     ctx.fillStyle = C.peach; font(ctx, 600, 9.5);
-    ctx.fillText('Information Technology Program · DOrSU', M + 76, 31);
+    ctx.fillText('Information Technology Program · DOrSU', M + nameW + 14, 31);
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; font(ctx, 600, 10);
     ctx.fillText('Class schedule' + (P.term ? ' · ' + P.term : ''), W - M, 31);
     ctx.textAlign = 'left';
@@ -209,7 +210,7 @@
 
     // Footer
     ctx.fillStyle = C.faint; font(ctx, 400, 7.5);
-    ctx.fillText('Made with SPACE on ' + today() + '. One-day changes (moved, online, no class) show only on the website.', M, footY);
+    ctx.fillText('Made with S.P.A.C.E on ' + today() + '. One-day changes (moved, online, no class) show only on the website.', M, footY);
     ctx.textAlign = 'right'; ctx.fillText('IT Program · FaCET · DOrSU', W - M, footY); ctx.textAlign = 'left';
   }
 
@@ -270,7 +271,7 @@
     ctx.restore();
 
     ctx.fillStyle = 'rgba(255,255,255,0.45)'; font(ctx, 500, 8);
-    ctx.fillText('SPACE · IT Program · updated ' + today(), M, H - 24);
+    ctx.fillText('S.P.A.C.E · IT Program · updated ' + today(), M, H - 24);
   }
 
   function paintWallpaper(ctx, P, style, scale) {
@@ -305,7 +306,7 @@
       add('\nendstream');
     });
     obj(5, function () { add('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'); });
-    obj(6, function () { add('<< /Title (SPACE class schedule) /Producer (SPACE) >>'); });
+    obj(6, function () { add('<< /Title (S.P.A.C.E class schedule) /Producer (S.P.A.C.E) >>'); });
     var xref = length;
     var x = 'xref\n0 7\n0000000000 65535 f \n';
     for (var n = 1; n <= 6; n++) x += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';

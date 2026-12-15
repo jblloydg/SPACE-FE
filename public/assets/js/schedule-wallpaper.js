@@ -326,7 +326,7 @@
     if (bottom - used > 70) mushroom(ctx, 46, Math.min(H - 70, used + 46), T);
     sparkle(ctx, 316, H - 58, 6, 'rgba(255,255,255,0.85)');
     font(ctx, 600, 7.5); ctx.fillStyle = T.soft; ctx.textAlign = 'right';
-    ctx.fillText('SPACE · IT Program', W - 22, H - 16); ctx.textAlign = 'left';
+    ctx.fillText('S.P.A.C.E · IT Program', W - 22, H - 16); ctx.textAlign = 'left';
   }
 
   window.SPACE = window.SPACE || {};

@@ -53,7 +53,8 @@ $seeded = [
         <div class="sp-stripe" aria-hidden="true"></div>
         <div class="sp-login-body">
             <h1 id="login-title">Welcome back</h1>
-            <p class="sp-login-sub">Sign in to continue to <span>SPACE</span>.</p>
+            <p class="sp-login-sub">Sign in to continue to <span>S.P.A.C.E</span>.</p>
+            <p class="sp-login-meaning"><span class="sp-meaning-text"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span></p>
 
             <!-- 1. Email/ID + password -->
             <form method="post" action="<?= e(url('/login')) ?>" class="sp-login-form" id="password-form" novalidate>
@@ -94,7 +95,7 @@ $seeded = [
                 <button type="submit" class="btn btn-primary sp-login-main">Sign in <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
             </form>
 
-            <p class="sp-login-switch">New to SPACE? <a href="<?= e(url('/register')) ?>">Create an account</a></p>
+            <p class="sp-login-switch">New to S.P.A.C.E? <a href="<?= e(url('/register')) ?>">Create an account</a></p>
 
             <?php if ($googleReady): ?>
             <!-- 2. Google: only when the keys are set; hidden again by the script below when offline -->

@@ -65,7 +65,8 @@ $rules = [
         <div class="sp-stripe" aria-hidden="true"></div>
         <div class="sp-login-body">
             <h1 id="register-title">Create your account</h1>
-            <p class="sp-login-sub">Use any email to join <span>SPACE</span>.</p>
+            <p class="sp-login-sub">Use any email to join <span>S.P.A.C.E</span>.</p>
+            <p class="sp-login-meaning"><span class="sp-meaning-text"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span></p>
 
             <form method="post" action="<?= e(url('/register')) ?>" class="sp-login-form" id="register-form" novalidate>
                 <?= Csrf::field() ?>

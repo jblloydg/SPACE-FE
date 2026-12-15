@@ -46,7 +46,7 @@
         return;
       }
       var r = res.data;
-      document.title = r.code + ' · SPACE';
+      document.title = r.code + ' · S.P.A.C.E';
       q('[data-room-title]').textContent = r.code + ' · ' + r.name;
       q('[data-room-facts]').innerHTML =
         '<dt>Type</dt><dd>' + esc(TYPE[r.room_type] || r.room_type || '—') + '</dd>' +
