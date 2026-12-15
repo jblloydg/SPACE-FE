@@ -1426,6 +1426,7 @@ a.sp-stat-link:hover, a.sp-stat-link:focus-visible { border-color: var(--sp-oran
 .sp-ini { color: var(--sp-orange); font-weight: 800; }
 .sp-brand-meaning { font-size: 0.8125rem; color: #e8e8e8; letter-spacing: 0.01em; white-space: nowrap; }
 .sp-brand-meaning .sp-ini { font-size: 0.9375rem; }
+.sp-login-name { text-align: center; margin: 0.375rem 0 0; font-family: var(--sp-font-display); font-weight: 700; font-size: clamp(2rem, 7vw, 2.5rem); line-height: 1.05; letter-spacing: 0.04em; color: var(--sp-orange); }
 .sp-login-meaning { text-align: center; margin: 0.25rem 0 0; font-size: 0.875rem; color: #e8e8e8; text-wrap: balance; }
 .sp-login-meaning .sp-ini { font-size: 1rem; }
 .sp-offcanvas-brand { display: flex; flex-direction: column; gap: 0.125rem; }

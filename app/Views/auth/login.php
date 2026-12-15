@@ -53,7 +53,8 @@ $seeded = [
         <div class="sp-stripe" aria-hidden="true"></div>
         <div class="sp-login-body">
             <h1 id="login-title">Welcome back</h1>
-            <p class="sp-login-sub">Sign in to continue to <span>S.P.A.C.E</span>.</p>
+            <p class="sp-login-sub">Sign in to continue to</p>
+            <p class="sp-login-name">S.P.A.C.E</p>
             <p class="sp-login-meaning"><span class="sp-meaning-text"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span></p>
 
             <!-- 1. Email/ID + password -->
