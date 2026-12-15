@@ -1,6 +1,6 @@
 # SPACE screenshots: every page (FE-1 and FE-2)
 
-Taken on **Dec 15, 2026** against the real API, using the seed data (fictional test users, `@example.edu`). The back end's email + password update (Dec 14) was applied, so the sign-in and sign-up pages show how they will look after integration.
+Taken on **Dec 15, 2026** (with the S.P.A.C.E name) against the real API, using the seed data (fictional test users, `@example.edu`). The back end's email + password update (Dec 14) was applied, so the sign-in and sign-up pages show how they will look after integration.
 Desktop = 1440 px wide; `-phone` = 390 px wide. Light theme. Full page (long pages are tall). Every page also works in dark theme and on tablets.
 Images are 256-colour PNGs to keep the repository small.
 
