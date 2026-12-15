@@ -56,7 +56,7 @@
         datasets: data.series.map(function (s, i) {
           return {
             label: s.name, data: s.values.map(Number), backgroundColor: colors[i % colors.length],
-            borderColor: surface, borderWidth: opts.stacked ? { top: 2, right: 0, bottom: 0, left: 0 } : 0,   // a thin gap between stacked parts
+            borderColor: surface, borderWidth: opts.stacked ? (horizontal ? { top: 0, right: 2, bottom: 0, left: 0 } : { top: 2, right: 0, bottom: 0, left: 0 }) : 0,   // a thin gap between stacked parts
             borderRadius: 4, borderSkipped: 'start', maxBarThickness: 28, categoryPercentage: 0.7, barPercentage: 0.9,
           };
         }),

@@ -1,6 +1,7 @@
 /**
  * SPACE — Admin dashboard (owner: FE-2). Page: app/Views/pages/admin/dashboard.php
  *   GET /reports/summary · GET /reports/room-usage (this week) · GET /petitions/demand
+ *   GET /reservations (this month, every page) + /reservations/types -> bookings per kind, stacked by status
  */
 (function () {
   'use strict';
@@ -42,6 +43,32 @@
       C.bar(q('[data-chart="rooms"]'), ch.room_hours, { horizontal: true, unit: 'hours', ariaLabel: 'Scheduled, used and booked hours per room this week' });
       var peak = ch.peak_hours ? { labels: ch.peak_hours.labels.map(function (h) { return U.timeText(h).replace(':00 ', ' '); }), series: ch.peak_hours.series } : null;
       C.bar(q('[data-chart="peak"]'), peak, { unit: 'classes', height: 220, ariaLabel: 'Classes in rooms by hour this week' });
+    });
+
+    // Bookings this month per kind. The three groups add up to all bookings of that kind.
+    var first = new Date(now.getFullYear(), now.getMonth(), 1), last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    q('[data-types-month]').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    var GROUPS = [['Approved or done', ['APPROVED', 'COMPLETED']], ['Waiting for approval', ['PENDING']], ['Cancelled, rejected or overwritten', ['CANCELLED', 'REJECTED', 'OVERWRITTEN']]];
+    function allBookings(n, rows) {
+      return shell.call('GET', '/reservations?per_page=100&page=' + n + '&date_from=' + iso(first) + '&date_to=' + iso(last)).then(function (res) {
+        if (!res.ok) return res;
+        rows = rows.concat(res.data || []);
+        return n < ((res.meta && res.meta.total_pages) || 1) && n < 20 ? allBookings(n + 1, rows) : { ok: true, data: rows };
+      });
+    }
+    Promise.all([shell.call('GET', '/reservations/types'), allBookings(1, [])]).then(function (r) {
+      var box = q('[data-chart="types"]');
+      if (!r[0].ok || !r[1].ok) { box.innerHTML = U.errorBox(U.errorText((r[0].ok ? r[1] : r[0]).error)); return; }
+      var types = r[0].data || [], rows = r[1].data || [];
+      var data = {
+        labels: types.map(function (t) { return t.label || t.code; }),
+        series: GROUPS.map(function (g) {
+          return { name: g[0], values: types.map(function (t) {
+            return rows.filter(function (b) { return b.type === t.code && g[1].indexOf(b.status) !== -1; }).length;
+          }) };
+        }),
+      };
+      C.bar(box, data, { horizontal: true, stacked: true, unit: 'bookings', ariaLabel: 'Room bookings this month per kind, by status' });
     });
 
     shell.call('GET', '/petitions/demand').then(function (res) {
