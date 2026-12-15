@@ -1373,3 +1373,51 @@ a.sp-stat-link:hover, a.sp-stat-link:focus-visible { border-color: var(--sp-oran
 .sp-photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--sp-radius-sm); border: 1px solid var(--sp-line); }
 .sp-photo-grid figcaption { font-size: 0.75rem; color: var(--sp-muted); }
 .sp-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; }
+
+/* Admin part 2: settings, integrations, API keys, audit log, import */
+.sp-contents { display: contents; }
+.sp-settings-bar {
+  position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1rem; background: var(--sp-surface); border: 1px solid var(--sp-line); border-radius: var(--sp-radius);
+}
+.sp-settings-bar [data-dirty] { margin-right: auto; }
+.sp-settings-bar.is-dirty { border-color: var(--sp-orange); box-shadow: 0 -0.25rem 1rem rgba(0, 0, 0, 0.08); }
+.sp-settings-bar.is-dirty [data-dirty] { color: var(--sp-ink-strong); font-weight: 600; }
+@media (max-width: 36rem) { .sp-settings-bar .btn { flex: 1 1 auto; } .sp-settings-bar [data-dirty] { flex: 1 1 100%; } }
+.sp-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.25rem 1rem; }
+.sp-check-grid .sp-inline-check { min-height: var(--sp-tap); color: var(--sp-ink); }
+.is-muted .sp-check-grid { opacity: 0.55; }
+.sp-card .form-switch { padding-left: 0; min-height: var(--sp-tap); display: flex; align-items: center; gap: 0.75rem; }
+.sp-card .form-switch .form-check-input { width: 2.5em; height: 1.25em; margin: 0; flex: none; float: none; }
+.form-switch .form-check-label { font-weight: 600; color: var(--sp-ink-strong); }
+
+.sp-service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.sp-service .sp-card-head { flex-wrap: nowrap; }
+.sp-service-title { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+.sp-service-title h2 { font-size: 1.0625rem; }
+.sp-service-title .bi { font-size: 1.25rem; color: var(--sp-orange-ink); }
+.sp-service-lines { margin: 0; padding-left: 1.125rem; display: flex; flex-direction: column; gap: 0.375rem; font-size: 0.9375rem; color: var(--sp-ink); }
+.sp-service-lines code, .sp-hint code { overflow-wrap: anywhere; }
+.sp-service-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sp-service-errors summary, .sp-columns summary { cursor: pointer; font-size: 0.875rem; font-weight: 600; min-height: var(--sp-tap); display: flex; align-items: center; }
+.sp-service-errors ul { font-size: 0.8125rem; color: var(--sp-muted); overflow-wrap: anywhere; }
+.sp-log-lines { margin: 0; padding: 0; list-style: none; font-family: var(--bs-font-monospace); font-size: 0.8125rem; color: var(--sp-ink); }
+.sp-log-lines li { padding: 0.5rem 0; border-top: 1px solid var(--sp-line-soft); overflow-wrap: anywhere; }
+.sp-log-lines li:first-child { border-top: 0; }
+
+.sp-scope-table { margin-top: 0.75rem; max-height: 18rem; overflow-y: auto; border: 1px solid var(--sp-line-soft); border-radius: var(--sp-radius-sm); padding: 0.25rem 0.75rem; }
+.sp-scope-quick { display: flex; gap: 1rem; padding: 0.375rem 0; position: sticky; top: 0; background: var(--sp-surface); }
+.sp-scope-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.25rem 0; border-top: 1px solid var(--sp-line-soft); }
+.sp-scope-row label { font-size: 0.875rem; }
+.sp-scope-row .form-select { width: auto; flex: 0 0 10rem; }
+.modal .sp-scope-quick { background: var(--bs-modal-bg, var(--sp-surface)); }
+
+.sp-audit-filters .form-control[type="number"] { flex: 0 1 8rem; }
+.sp-audit-list { list-style: none; margin: 0; padding: 0; }
+.sp-audit-item { display: flex; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--sp-line-soft); }
+.sp-audit-item:first-child { border-top: 0; }
+.sp-audit-time { flex: 0 0 4.75rem; font-variant-numeric: tabular-nums; font-size: 0.875rem; color: var(--sp-muted); padding-top: 0.125rem; }
+.sp-audit-main { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
+.sp-audit-details { overflow-wrap: anywhere; }
+.sp-audit-meta { font-size: 0.75rem; color: var(--sp-faint); overflow-wrap: anywhere; }
+@media (max-width: 36rem) { .sp-audit-item { flex-direction: column; gap: 0.125rem; } .sp-audit-time { flex: none; } .sp-audit-filters .form-control[type="number"] { flex: 1 1 100%; } }
