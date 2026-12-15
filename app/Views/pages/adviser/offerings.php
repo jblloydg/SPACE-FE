@@ -12,10 +12,13 @@
  *   - Class times         POST/PUT/DELETE /api/v1/meeting-slots   (409 WEEKLY_CONFLICT shown as is)
  * Script: public/assets/js/pages/adviser-offerings.js (+ staff-ui.js)
  */
+
+// The admin opens the same page for EVERY section (app/Views/pages/admin/offerings.php sets $scopeAll = true).
+$scopeAll = !empty($scopeAll);
 ?>
-<div class="sp-page-head">
+<div class="sp-page-head" data-scope="<?= $scopeAll ? 'all' : 'mine' ?>">
     <div>
-        <span class="sp-page-sub">Batch adviser</span>
+        <span class="sp-page-sub"><?= $scopeAll ? 'Admin · every section' : 'Batch adviser' ?></span>
         <h1>Subjects &amp; teachers</h1>
     </div>
 </div>

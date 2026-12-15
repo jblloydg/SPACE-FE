@@ -11,6 +11,8 @@
  *                          under elements with data-field-error="<field>" inside html
  *   U.base()               the site's base path (for links)
  *   U.dot(text)            adds the final period unless the text already ends with one
+ *   U.upload(path, form)   POST a file (FormData) to /api/v1<path>
+ *   U.exportBar(...)       CSV + Google Sheets buttons for a report
  * Needs shell.js (SPACE.shell) and Bootstrap.
  */
 (function () {
@@ -82,7 +84,10 @@
     if (!modalEl) build();
     current = opts;
     modalEl.querySelector('#staff-dialog-title').textContent = opts.title || '';
-    var body = modalEl.querySelector('[data-dialog-body]');
+    // A fresh body each time, so listeners added by an earlier init() never run twice.
+    var oldBody = modalEl.querySelector('[data-dialog-body]');
+    var body = oldBody.cloneNode(false);
+    oldBody.replaceWith(body);
     body.innerHTML = opts.html || '';
     var go = modalEl.querySelector('[data-dialog-go]');
     go.textContent = opts.go || 'OK';
@@ -158,9 +163,20 @@
     return { refresh: refresh };
   }
 
+  /** Sends a file (multipart form) to the API, with the CSRF header. Same answer shape as shell.call. */
+  function upload(path, formData) {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    return fetch(base() + '/api/v1' + path, {
+      method: 'POST', body: formData, credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'X-CSRF-Token': meta ? meta.content : '' },
+    }).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: { message: 'Unexpected answer from the server (' + res.status + ').' } }; });
+    }).catch(function () { return { ok: false, error: { message: 'Cannot reach the server. Check your connection.' } }; });
+  }
+
   window.SPACE = window.SPACE || {};
   window.SPACE.staff = {
-    exportBar: exportBar,
+    exportBar: exportBar, upload: upload,
     listName: listName, timeText: timeText, dateText: dateText, base: base, dot: dot,
     errorText: errorText, errorBox: errorBox, dialog: dialog, stop: stop,
   };

@@ -11,6 +11,9 @@
   var sections = [], current = null, offerings = [], students = [], joins = [], mayors = [], allStudents = null;
 
   function q(sel) { return document.querySelector(sel); }
+  // "all" when the admin opens this page (/admin/…): every section, not only the adviser's own.
+  function scopeAll() { var h = document.querySelector('[data-scope]'); return !!h && h.getAttribute('data-scope') === 'all'; }
+  function area() { return scopeAll() ? '/admin' : '/adviser'; }
 
   function load() {
     Promise.all([shell.call('GET', '/me'), shell.call('GET', '/terms?per_page=50'), shell.call('GET', '/users?role=MAYOR&per_page=100')]).then(function (r) {
@@ -18,12 +21,12 @@
       var terms = r[1].ok ? r[1].data || [] : [];
       var term = terms.filter(function (t) { return Number(t.is_active) === 1; })[0] || terms[0];
       mayors = (r[2].ok ? r[2].data || [] : []).sort(function (a, b) { return U.listName(a).localeCompare(U.listName(b)); });
-      return shell.call('GET', '/sections?per_page=100&adviser_id=' + r[0].data.id + (term ? '&term_id=' + term.id : '')).then(function (res) {
+      return shell.call('GET', '/sections?per_page=100' + (scopeAll() ? '' : '&adviser_id=' + r[0].data.id) + (term ? '&term_id=' + term.id : '')).then(function (res) {
         if (!res.ok) { q('[data-pick]').innerHTML = U.errorBox(U.errorText(res.error)); return; }
         sections = res.data || [];
         if (!sections.length) {
           q('[data-pick]').innerHTML = '<div class="sp-card w-100"><div class="sp-empty"><i class="bi bi-collection" aria-hidden="true"></i><strong>No sections yet</strong>' +
-            'Create a section first under <a href="' + esc(U.base() + '/adviser/sections') + '">Sections</a>.</div></div>';
+            'Create a section first under <a href="' + esc(U.base() + area() + '/sections') + '">Sections</a>.</div></div>';
           return;
         }
         var want = new URLSearchParams(location.search).get('section');

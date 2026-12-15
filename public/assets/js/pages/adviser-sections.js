@@ -13,10 +13,20 @@
   var YEARS = { 1: '1st year', 2: '2nd year', 3: '3rd year', 4: '4th year' };
 
   function q(sel) { return document.querySelector(sel); }
+  // "all" when the admin opens this page (/admin/…): every section, not only the adviser's own.
+  function scopeAll() { var h = document.querySelector('[data-scope]'); return !!h && h.getAttribute('data-scope') === 'all'; }
+  function area() { return scopeAll() ? '/admin' : '/adviser'; }
   function needsPe() { return year >= 3; }
 
   function load() {
-    return Promise.all([shell.call('GET', '/me'), shell.call('GET', '/terms?per_page=50'), shell.call('GET', '/pre-electives?per_page=100')]).then(function (r) {
+    return Promise.all([shell.call('GET', '/me'), shell.call('GET', '/terms?per_page=50'), shell.call('GET', '/pre-electives?per_page=100'),
+      scopeAll() ? shell.call('GET', '/users?role=BATCH_ADVISER&status=ACTIVE&per_page=100') : Promise.resolve(null)]).then(function (r) {
+      if (r[3] && q('#sc-adviser')) {
+        var advisers = (r[3].ok ? r[3].data || [] : []).sort(function (a, b) { return U.listName(a).localeCompare(U.listName(b)); });
+        q('#sc-adviser').innerHTML = '<option value="">Choose the batch adviser</option>' + advisers.map(function (a) {
+          return '<option value="' + esc(a.id) + '">' + esc(U.listName(a)) + '</option>';
+        }).join('');
+      }
       if (!r[0].ok) { q('[data-list]').innerHTML = U.errorBox(U.errorText(r[0].error)); return; }
       meId = r[0].data.id;
       terms = (r[1].ok ? r[1].data || [] : []).slice().sort(function (a, b) { return Number(b.is_active) - Number(a.is_active) || (a.start_date < b.start_date ? 1 : -1); });
@@ -35,7 +45,7 @@
   // ---------- List ----------
   function loadList() {
     var termId = q('[data-term-filter]').value;
-    return shell.call('GET', '/sections?per_page=100&adviser_id=' + meId + (termId ? '&term_id=' + termId : '')).then(function (res) {
+    return shell.call('GET', '/sections?per_page=100' + (scopeAll() ? '' : '&adviser_id=' + meId) + (termId ? '&term_id=' + termId : '')).then(function (res) {
       var box = q('[data-list]');
       if (!res.ok) { box.innerHTML = U.errorBox(U.errorText(res.error)); return; }
       sections = res.data || [];
@@ -50,10 +60,11 @@
             '<span class="sp-list-title sp-section-code-sm">' + esc(s.code) + '</span>' +
             '<span class="sp-list-sub">' + esc(YEARS[s.year_level] + (s.pre_elective_code ? ' · ' + s.pre_elective_code : '') + ' · letter ' + s.letter) + '</span>' +
             '<span class="sp-list-sub">' + esc(s.offering_count + (Number(s.offering_count) === 1 ? ' subject' : ' subjects') + ' · mayor: ' + (s.mayor_name || 'none yet')) + '</span>' +
+            (scopeAll() ? '<span class="sp-list-sub">' + esc('Batch adviser: ' + (s.adviser_name || 'none')) + '</span>' : '') +
           '</div>' +
           '<div class="sp-request-actions">' +
-            '<a class="btn btn-outline-secondary btn-sm" href="' + esc(U.base() + '/adviser/offerings?section=' + s.id) + '">Subjects</a>' +
-            '<a class="btn btn-outline-secondary btn-sm" href="' + esc(U.base() + '/adviser/students?section=' + s.id) + '">Students</a>' +
+            '<a class="btn btn-outline-secondary btn-sm" href="' + esc(U.base() + area() + '/offerings?section=' + s.id) + '">Subjects</a>' +
+            '<a class="btn btn-outline-secondary btn-sm" href="' + esc(U.base() + area() + '/students?section=' + s.id) + '">Students</a>' +
             '<button type="button" class="btn btn-outline-secondary btn-sm" data-edit="' + esc(s.id) + '">Edit</button>' +
             '<button type="button" class="btn btn-outline-secondary btn-sm" data-delete="' + esc(s.id) + '">Delete</button>' +
           '</div>' +
@@ -108,6 +119,7 @@
     q('[data-save]').textContent = 'Save changes';
     q('[data-cancel-edit]').hidden = false;
     q('#sc-term').value = String(s.term_id);
+    if (q('#sc-adviser')) q('#sc-adviser').value = String(s.adviser_id || '');
     q('#sc-letter').value = s.letter;
     setYear(Number(s.year_level));
     q('#sc-pe').value = s.pre_elective_id ? String(s.pre_elective_id) : '';
@@ -124,6 +136,7 @@
     q('[data-save]').textContent = 'Create section';
     q('[data-cancel-edit]').hidden = true;
     q('#sc-term').value = q('[data-term-filter]').value;
+    if (q('#sc-adviser')) q('#sc-adviser').value = '';
     q('#sc-letter').value = 'A';
     q('[data-own-code]').checked = false;
     q('#sc-code').hidden = true;
@@ -136,6 +149,10 @@
     clearErrors();
     var letter = q('#sc-letter').value.trim().toUpperCase();
     var body = { term_id: Number(q('#sc-term').value), year_level: year, letter: letter, pre_elective_id: needsPe() ? Number(q('#sc-pe').value) || null : null };
+    if (q('#sc-adviser')) {
+      body.adviser_id = Number(q('#sc-adviser').value) || null;
+      if (!body.adviser_id) { showErr('adviser_id', 'Choose the batch adviser of this section.'); q('#sc-adviser').focus(); return; }
+    }
     if (!/^[A-Z]$/.test(letter)) { showErr('letter', 'Use one letter, A to Z.'); q('#sc-letter').focus(); return; }
     if (needsPe() && !body.pre_elective_id) { showErr('pre_elective_id', 'Pick the pre-elective for 3rd and 4th year sections.'); q('#sc-pe').focus(); return; }
     if (q('[data-own-code]').checked) {
@@ -150,7 +167,7 @@
       btn.disabled = false; status.textContent = '';
       if (!res.ok) {
         var f = res.error.fields || {}, placed = false;
-        ['letter', 'code', 'pre_elective_id', 'year_level', 'term_id'].forEach(function (k) {
+        ['letter', 'code', 'pre_elective_id', 'year_level', 'term_id', 'adviser_id'].forEach(function (k) {
           if (Array.isArray(f[k])) { showErr(k === 'year_level' || k === 'term_id' ? 'letter' : k, f[k].join(' ')); placed = true; }
         });
         if (!placed) status.textContent = U.errorText(res.error);
@@ -169,7 +186,7 @@
     U.dialog({
       title: 'Delete section ' + s.code + '?', go: 'Delete', goClass: 'btn-danger',
       html: '<p class="mb-0">' + (Number(s.offering_count)
-        ? 'This section still has ' + esc(s.offering_count) + ' subject(s). Remove them under <strong>Subjects &amp; teachers</strong> first.'
+        ? 'This section still has ' + esc(s.offering_count) + ' subject(s). Remove them under <strong>Subjects</strong> first.'
         : 'The section is removed from this term.') + '</p>',
       // With subjects still in it the server refuses, so there is no Delete button then.
       run: Number(s.offering_count) ? null : function () { return shell.call('DELETE', '/sections/' + s.id); },

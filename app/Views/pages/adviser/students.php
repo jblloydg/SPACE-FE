@@ -11,10 +11,13 @@
  *   - Student list     GET /api/v1/users?role=STUDENT (to add someone)
  * Script: public/assets/js/pages/adviser-students.js (+ staff-ui.js)
  */
+
+// The admin opens the same page for EVERY section (app/Views/pages/admin/students.php sets $scopeAll = true).
+$scopeAll = !empty($scopeAll);
 ?>
-<div class="sp-page-head">
+<div class="sp-page-head" data-scope="<?= $scopeAll ? 'all' : 'mine' ?>">
     <div>
-        <span class="sp-page-sub">Batch adviser</span>
+        <span class="sp-page-sub"><?= $scopeAll ? 'Admin · every section' : 'Batch adviser' ?></span>
         <h1>Students</h1>
     </div>
 </div>

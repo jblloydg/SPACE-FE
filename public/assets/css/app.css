@@ -1361,3 +1361,15 @@ a.sp-stat-link:hover, a.sp-stat-link:focus-visible { border-color: var(--sp-oran
 .sp-sub-title { font-size: 0.9375rem; font-weight: 700; margin: 0 0 0.5rem; }
 .sp-an-body { margin: 0.375rem 0 0; font-size: 0.9375rem; white-space: pre-line; color: var(--sp-ink); }
 @media (max-width: 36rem) { .sp-stats .sp-stat { flex: 1 1 calc(50% - 0.5rem); min-width: 0; } }
+
+/* Admin list-and-edit pages (admin-crud.js) */
+.sp-crud-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+.sp-crud-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: 1 1 30rem; }
+.sp-crud-filters .form-control { flex: 1 1 12rem; max-width: 20rem; }
+.sp-crud-filters .form-select { flex: 0 1 11rem; width: auto; }
+@media (max-width: 36rem) { .sp-crud-filters .form-control, .sp-crud-filters .form-select { flex: 1 1 100%; max-width: none; } [data-crud-new] { width: 100%; } }
+.sp-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.75rem; }
+.sp-photo-grid figure { margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.sp-photo-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--sp-radius-sm); border: 1px solid var(--sp-line); }
+.sp-photo-grid figcaption { font-size: 0.75rem; color: var(--sp-muted); }
+.sp-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; }

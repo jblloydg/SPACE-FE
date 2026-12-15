@@ -14,10 +14,13 @@
  *   - Delete             DELETE /api/v1/sections/{id}  (refused while the section still has subjects)
  * Script: public/assets/js/pages/adviser-sections.js (+ staff-ui.js)
  */
+
+// The admin opens the same page for EVERY section (app/Views/pages/admin/sections.php sets $scopeAll = true).
+$scopeAll = !empty($scopeAll);
 ?>
-<div class="sp-page-head">
+<div class="sp-page-head" data-scope="<?= $scopeAll ? 'all' : 'mine' ?>">
     <div>
-        <span class="sp-page-sub">Batch adviser</span>
+        <span class="sp-page-sub"><?= $scopeAll ? 'Admin · every section' : 'Batch adviser' ?></span>
         <h1>Sections</h1>
     </div>
     <div class="sp-page-actions">
@@ -30,7 +33,7 @@
     <div class="sp-col-main">
         <section class="sp-card" aria-labelledby="list-title">
             <div class="sp-card-head">
-                <h2 id="list-title">My sections</h2>
+                <h2 id="list-title"><?= $scopeAll ? 'Sections' : 'My sections' ?></h2>
                 <span class="sp-hint" data-count></span>
             </div>
             <div data-list><p class="sp-loading"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Loading…</p></div>
@@ -48,6 +51,14 @@
                 <label class="form-label" for="sc-term">Term</label>
                 <select class="form-select" id="sc-term" name="term_id"></select>
             </div>
+
+            <?php if ($scopeAll): ?>
+            <div>
+                <label class="form-label" for="sc-adviser">Batch adviser</label>
+                <select class="form-select" id="sc-adviser" name="adviser_id" required></select>
+                <div class="invalid-feedback d-block" data-field-error="adviser_id" hidden></div>
+            </div>
+            <?php endif; ?>
 
             <fieldset>
                 <legend class="form-label">1. Year level</legend>
