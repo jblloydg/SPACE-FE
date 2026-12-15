@@ -100,7 +100,7 @@ $seeded = [
 
             <?php if ($googleReady): ?>
             <!-- 2. Google: only when the keys are set; hidden again by the script below when offline -->
-            <div id="google-block">
+            <div id="google-block" class="sp-login-alt">
                 <div class="sp-login-or" aria-hidden="true"><span>or</span></div>
                 <a class="btn sp-login-google" href="<?= e(url('/auth/google')) ?>" id="google-link">
                     <i class="bi bi-google" aria-hidden="true"></i>Continue with Google
@@ -173,7 +173,7 @@ $seeded = [
         });
 
         // Google: "Remember me" also applies (GET /auth/google?remember=1),
-        // and the button is hidden while the computer has no internet.
+        // and the button shows only in online mode (SPACE.auth.watchOnline: Google really reachable).
         var google = document.getElementById('google-link');
         if (!google) return;
         var remember = document.getElementById('remember');
@@ -181,15 +181,6 @@ $seeded = [
         remember.addEventListener('change', function () {
             google.setAttribute('href', googleBase + (remember.checked ? '?remember=1' : ''));
         });
-        var block = document.getElementById('google-block');
-        var offline = document.getElementById('offline-note');
-        var showOnline = function () {
-            var online = navigator.onLine !== false;
-            block.hidden = !online;
-            offline.hidden = online;
-        };
-        window.addEventListener('online', showOnline);
-        window.addEventListener('offline', showOnline);
-        showOnline();
+        A.watchOnline(document.getElementById('google-block'), document.getElementById('offline-note'));
     })();
 </script>

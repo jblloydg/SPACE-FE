@@ -105,6 +105,49 @@
         });
     }
 
+    /**
+     * Online / offline mode for "Continue with Google" (sign-in and sign-up pages).
+     * Being on Wi-Fi is not enough: the browser must really reach Google. It loads Google's
+     * small icon (no data is sent); if that fails within 4 seconds, or the browser says it is
+     * offline, the page is in offline mode: the Google button hides and the note shows.
+     * Checked again when the network changes, when the tab comes back, and every 30 seconds.
+     */
+    function watchOnline(block, note) {
+        if (!block || !note) return;
+        var timer = null, seq = 0;
+        function show(online) {
+            block.hidden = !online;
+            note.hidden = online;
+            block.setAttribute('data-mode', online ? 'online' : 'offline');
+        }
+        function check() {
+            var mine = ++seq;
+            if (navigator.onLine === false) { show(false); return; }
+            var url = 'https://www.google.com/favicon.ico?space=' + Date.now();
+            var finish = function (ok) { if (mine === seq) { clearTimeout(timer); show(ok); } };
+            if (window.fetch && window.AbortController) {
+                // A fetch does not hold up the page while it waits; stopped after 4 seconds.
+                var ctl = new AbortController();
+                timer = setTimeout(function () { ctl.abort(); finish(false); }, 4000);
+                fetch(url, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal })
+                    .then(function () { finish(true); }, function () { finish(false); });
+            } else {
+                var img = new Image();
+                timer = setTimeout(function () { img.src = ''; finish(false); }, 4000);
+                img.onload = function () { finish(true); };
+                img.onerror = function () { finish(false); };
+                img.src = url;
+            }
+        }
+        block.hidden = true;               // nothing flashes before the first check
+        note.hidden = true;
+        window.addEventListener('online', check);
+        window.addEventListener('offline', check);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+        setInterval(check, 30000);
+        check();
+    }
+
     function init(root) {
         root = root || document;
         initToggles(root);
@@ -116,7 +159,7 @@
         EMAIL_RE: EMAIL_RE, NAME_RE: NAME_RE, PASSWORD_RE: PASSWORD_RE, MSG: MSG,
         passwordChecks: passwordChecks,
         checkEmail: checkEmail, checkName: checkName, checkPassword: checkPassword,
-        setFieldError: setFieldError, init: init
+        setFieldError: setFieldError, init: init, watchOnline: watchOnline
     };
 
     if (document.readyState === 'loading') {

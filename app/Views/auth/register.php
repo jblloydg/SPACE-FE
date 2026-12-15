@@ -143,7 +143,7 @@ $rules = [
             <p class="sp-login-switch">Already have an account? <a href="<?= e(url('/login')) ?>">Sign in</a></p>
 
             <?php if ($googleReady): ?>
-            <div id="google-block">
+            <div id="google-block" class="sp-login-alt">
                 <div class="sp-login-or" aria-hidden="true"><span>or</span></div>
                 <a class="btn sp-login-google" href="<?= e(url('/auth/google')) ?>" id="google-link">
                     <i class="bi bi-google" aria-hidden="true"></i>Sign up with Google
@@ -211,17 +211,7 @@ $rules = [
             }
         });
 
-        // Google is hidden while the computer has no internet.
-        var block = document.getElementById('google-block');
-        if (!block) return;
-        var offline = document.getElementById('offline-note');
-        var showOnline = function () {
-            var online = navigator.onLine !== false;
-            block.hidden = !online;
-            offline.hidden = online;
-        };
-        window.addEventListener('online', showOnline);
-        window.addEventListener('offline', showOnline);
-        showOnline();
+        // Google shows only in online mode (SPACE.auth.watchOnline: Google really reachable).
+        window.SPACE.auth.watchOnline(document.getElementById('google-block'), document.getElementById('offline-note'));
     })();
 </script>

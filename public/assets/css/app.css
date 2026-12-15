@@ -415,7 +415,11 @@ html[data-bs-theme="light"] .sp-login-dev {
   color: #9a9a9a; font-size: 0.75rem; font-weight: 700;
 }
 .sp-login-or::before, .sp-login-or::after { content: ""; flex: 1; height: 1px; background: var(--sp-charcoal-line); }
+/* "or" + Google button: same spacing and full width as the rest of the card */
+.sp-login-alt { display: flex; flex-direction: column; gap: 1rem; }
+.sp-login-alt .sp-login-or { margin: 0; }
 .sp-login-google {
+  width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   min-height: 3rem; font-size: 0.9375rem; font-weight: 700;
   background: var(--sp-charcoal-3); color: #f2f2f2; border: 1px solid #5c5f66;
 }
