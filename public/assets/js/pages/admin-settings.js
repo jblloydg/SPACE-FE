@@ -32,7 +32,7 @@
       { key: 'email_notifications', type: 'switch', label: 'Send every notification by email too', help: 'In-app notifications always appear under the bell.' },
     ] },
     { title: 'Student accounts', fields: [
-      { key: 'student_id_pattern', type: 'pattern', label: 'Student ID format', help: 'A pattern every Student ID must match. ^[0-9]{4}-[0-9]{4}$ means 4 digits, a dash, 4 digits.' },
+      { key: 'student_id_pattern', type: 'pattern', label: 'Student ID format', help: 'A pattern every Student ID must match. ^[0-9]{4}-[0-9]{4}$ means 4 digits, a dash, 4 digits. The forms only let people type YYYY-XXXX (numbers and the dash), so keep this pattern unless the school changes its IDs.' },
       { key: 'student_id_example', type: 'text', label: 'Example shown to students', max: 40 },
       { key: 'default_signup_role', type: 'select', label: 'New sign-ups', options: [['STUDENT', 'Become students right away'], ['', 'Wait until an admin gives them a role']] },
     ] },

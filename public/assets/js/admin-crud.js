@@ -113,7 +113,8 @@
       } else {
         input = '<input class="form-control" type="' + (f.type || 'text') + '" id="' + id + '" name="' + f.name + '" value="' + esc(v) + '"' +
           (f.max ? ' maxlength="' + f.max + '"' : '') + (f.min != null ? ' min="' + f.min + '"' : '') + (f.maxValue != null ? ' max="' + f.maxValue + '"' : '') +
-          (f.step ? ' step="' + f.step + '"' : '') + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') + req + '>';
+          (f.step ? ' step="' + f.step + '"' : '') + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
+          (f.format ? ' data-format="' + esc(f.format) + '"' : '') + req + '>';
       }
       return '<div class="' + (f.full ? 'sp-fields-wide' : '') + '">' + label + input +
         (f.help ? '<div class="form-text">' + esc(f.help) + '</div>' : '') + '<div class="invalid-feedback d-block" data-field-error="' + f.name + '" hidden></div></div>';
@@ -145,11 +146,18 @@
             var el = body.querySelector('[name="' + f.name + '"]');
             return f.required && el && f.type !== 'check' && !el.value.trim();
           });
-          if (missing.length) {
-            missing.forEach(function (f) {
-              var slot = body.querySelector('[data-field-error="' + f.name + '"]'); if (slot) { slot.textContent = f.label + ' is required.'; slot.hidden = false; }
-            });
-            return U.stop('Fill in the fields marked in red.');
+          missing.forEach(function (f) {
+            var slot = body.querySelector('[data-field-error="' + f.name + '"]'); if (slot) { slot.textContent = f.label + ' is required.'; slot.hidden = false; }
+          });
+          // Fields with a format (input-rules.js): school year, codes … (checked together with the empty ones)
+          var wrong = window.SPACE.inputRules ? window.SPACE.inputRules.problems(body) : [];
+          wrong.forEach(function (w) {
+            var slot = body.querySelector('[data-field-error="' + w.input.name + '"]'); if (slot) { slot.textContent = w.message; slot.hidden = false; }
+            w.input.classList.add('is-invalid');
+          });
+          if (missing.length || wrong.length) {
+            if (wrong.length) wrong[0].input.focus();
+            return U.stop(missing.length ? 'Fill in the fields marked in red.' : 'Fix the fields marked in red.');
           }
           var v = values(body);
           // A new record leaves out empty fields, so the database uses its own defaults.

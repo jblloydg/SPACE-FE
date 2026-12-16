@@ -14,7 +14,7 @@
       chips: function (p) { return Number(p.is_active) ? [] : [['PENDING', 'Not offered']]; },
       deleteText: function () { return 'Only a pre-elective that no section or subject uses can be deleted. Otherwise untick "Offered".'; },
       fields: [
-        { name: 'code', label: 'Code', required: true, max: 10, help: '2 to 10 letters. It becomes part of section codes.' },
+        { name: 'code', label: 'Code', required: true, max: 10, format: 'letters', help: '2 to 10 letters (made capital). It becomes part of section codes.' },
         { name: 'name', label: 'Name', required: true, max: 100 },
         { name: 'description', label: 'Description', type: 'textarea', max: 255, full: true },
         { name: 'is_active', label: 'Offered', type: 'check', value: 1, full: true },

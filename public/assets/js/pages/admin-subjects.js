@@ -27,7 +27,7 @@
         chips: function (s) { return Number(s.is_active) ? [] : [['PENDING', 'Not offered']]; },
         deleteText: function () { return 'It is hidden from new assignments. Sections that already have it keep it.'; },
         fields: [
-          { name: 'code', label: 'Code', required: true, max: 20, placeholder: 'IT 105' },
+          { name: 'code', label: 'Code', required: true, max: 20, format: 'code', placeholder: 'IT 105', help: 'Letters, numbers, spaces, dots and dashes.' },
           { name: 'title', label: 'Title', required: true, max: 150 },
           { name: 'units', label: 'Units', type: 'number', required: true, min: 0, maxValue: 10, step: 0.5, value: 3 },
           { name: 'subject_type', label: 'Kind', type: 'select', options: KIND, value: 'LECTURE' },

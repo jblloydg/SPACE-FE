@@ -89,7 +89,7 @@ $scopeAll = !empty($scopeAll);
                 <span class="sp-code-label">Section code</span>
                 <output class="sp-code-value" data-code-preview aria-live="polite">—</output>
                 <label class="sp-inline-check"><input class="form-check-input" type="checkbox" data-own-code> Use a different code (exception)</label>
-                <input class="form-control" id="sc-code" name="code" maxlength="20" autocomplete="off" hidden aria-label="Section code">
+                <input class="form-control" id="sc-code" name="code" maxlength="20" autocomplete="off" data-format="upper-code" hidden aria-label="Section code">
                 <div class="invalid-feedback d-block" data-field-error="code" hidden></div>
             </div>
 

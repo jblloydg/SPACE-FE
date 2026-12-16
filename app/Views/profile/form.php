@@ -93,7 +93,9 @@ $titles = [
                         <label class="form-label" for="student_id">Student ID</label>
                         <input class="<?= $cls('student_id') ?>" id="student_id" name="student_id"
                                value="<?= $v('student_id') ?>" placeholder="<?= e($example) ?>" required
-                               inputmode="numeric" <?= $bad('student_id') ? 'aria-describedby="student_id-err"' : '' ?>>
+                               inputmode="numeric" data-format="student-id"
+                               aria-describedby="student_id-help<?= $bad('student_id') ? ' student_id-err' : '' ?>">
+                        <div class="form-text" id="student_id-help">YYYY-XXXX: the year you started, a dash, then 4 numbers. Numbers only; the dash is added for you.</div>
                         <?php if ($bad('student_id')): ?><div class="invalid-feedback" id="student_id-err"><?= $err('student_id') ?></div><?php endif; ?>
                     </div>
 

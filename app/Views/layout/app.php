@@ -153,6 +153,7 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
     <link rel="stylesheet" href="<?= e($asset('css/app.css')) ?>">
     <script defer src="<?= e($asset('vendor/bootstrap/js/bootstrap.bundle.min.js')) ?>"></script>
     <script defer src="<?= e($asset('js/shell.js')) ?>"></script>
+    <script defer src="<?= e($asset('js/input-rules.js')) ?>"></script>
     <script defer src="<?= e($asset('js/password-prompt.js')) ?>"></script>
     <?php if (is_file("$publicDir/assets/$pageJs")): ?>
     <script defer src="<?= e($asset($pageJs)) ?>"></script>

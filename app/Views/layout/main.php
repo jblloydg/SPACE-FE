@@ -58,6 +58,7 @@ $signedIn  = !$isLogin && Session::userId() !== null;
     <meta name="csrf-token" content="<?= e(Csrf::token()) ?>">
     <script defer src="<?= e($asset('vendor/bootstrap/js/bootstrap.bundle.min.js')) ?>"></script>
     <script defer src="<?= e($asset('js/password-prompt.js')) ?>"></script>
+    <script defer src="<?= e($asset('js/input-rules.js')) ?>"></script>
     <?php endif; ?>
 </head>
 <?php if ($isLogin): ?>

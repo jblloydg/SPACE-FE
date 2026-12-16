@@ -67,7 +67,7 @@
       onExtra: function (name, row, reload) { if (name === 'photos') photos(row, reload); },
       deleteText: function () { return 'It disappears from the room finder and booking. Its history stays, and you can show it again.'; },
       fields: [
-        { name: 'code', label: 'Room code', required: true, max: 20, placeholder: 'RM-104', help: 'Letters, numbers, spaces, dots and dashes.' },
+        { name: 'code', label: 'Room code', required: true, max: 20, format: 'code', placeholder: 'RM-104', help: 'Letters, numbers, spaces, dots and dashes.' },
         { name: 'name', label: 'Name', required: true, max: 100, placeholder: 'Room 104' },
         { name: 'room_type', label: 'Type', type: 'select', required: true, options: TYPES, value: 'CLASSROOM' },
         { name: 'capacity', label: 'Seats', type: 'number', min: 1, maxValue: 1000 },

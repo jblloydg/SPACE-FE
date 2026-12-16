@@ -90,6 +90,14 @@
         suffix: form.suffix.value || null,
       };
       if (form.student_id) {
+        // YYYY-XXXX, numbers only (input-rules.js); the server checks again.
+        var idProblem = window.SPACE.inputRules ? window.SPACE.inputRules.check(form.student_id) : '';
+        if (idProblem) {
+          showErrors(form, { student_id: [idProblem] });
+          status.textContent = 'Check the fields marked in red.';
+          status.className = 'me-auto small text-danger';
+          return;
+        }
         body.student_id = form.student_id.value.trim();
         body.year_level = Number(year.value);
         body.pre_elective_id = form.pre_elective_id.value ? Number(form.pre_elective_id.value) : null;

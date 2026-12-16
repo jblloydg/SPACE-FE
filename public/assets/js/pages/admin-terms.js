@@ -29,7 +29,7 @@
       deleteText: function () { return 'Only a term without sections can be deleted.'; },
       formNote: 'The label is made for you (e.g. "1st Sem 2026-2027") unless you type one.',
       fields: [
-        { name: 'school_year', label: 'School year', required: true, placeholder: year + '-' + (year + 1), help: 'Like 2026-2027 (the second year is the first + 1).' },
+        { name: 'school_year', label: 'School year', required: true, format: 'school-year', placeholder: year + '-' + (year + 1), help: 'Like 2026-2027 (the second year is the first + 1). Numbers only; type the first year and the rest is filled in.' },
         { name: 'semester', label: 'Semester', type: 'select', required: true, options: SEM, value: 'FIRST' },
         { name: 'start_date', label: 'Starts', type: 'date', required: true },
         { name: 'end_date', label: 'Ends', type: 'date', required: true },

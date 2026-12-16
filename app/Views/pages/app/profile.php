@@ -173,7 +173,8 @@ $pwRules = [
                     <?php if ($isStudent): ?>
                     <div class="col-12">
                         <label class="form-label" for="pf-sid">Student ID</label>
-                        <input class="form-control" id="pf-sid" name="student_id" value="<?= $v($student['student_id'] ?? null) ?>" maxlength="30" inputmode="numeric" required>
+                        <input class="form-control" id="pf-sid" name="student_id" value="<?= $v($student['student_id'] ?? null) ?>" inputmode="numeric" data-format="student-id" placeholder="2026-0001" aria-describedby="pf-sid-help" required>
+                        <div class="form-text" id="pf-sid-help">YYYY-XXXX, numbers only. The dash is added for you.</div>
                         <div class="invalid-feedback" data-error="student_id"></div>
                     </div>
                     <div class="col-6">
