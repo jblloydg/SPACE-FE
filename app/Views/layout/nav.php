@@ -10,12 +10,14 @@
  *
  * Item: [page, label, icon, place]
  *   icon  = Bootstrap Icons name (https://icons.getbootstrap.com)
- *   place = 'main' (big tab / sidebar) or 'more' (small links on the right of the
- *           student tab bar). Staff pages are always in the sidebar.
+ *   place = 'main' or 'more' (only the order inside the menu), 'hidden' = not in the menu.
+ * Top menu (Dec 16), every role: Home/Dashboard + one dropdown per group
+ *   (Mayor ▾ for mayors, Student ▾ or the staff role ▾, and More ▾ = the shared 'app' pages).
+ *   The 'dashboard' item is the Home/Dashboard link; the mayor's dashboard stays in Mayor ▾.
  * Labels follow the team's design ("SPACE Website Layout").
  */
 return [
-    // ---- Student layout (top tabs) ----
+    // ---- Student layout ----
     'student' => [
         ['dashboard',  'Home',                 'house',           'main'],
         ['schedule',   'Schedule of the Week', 'calendar-week',   'main'],
@@ -31,7 +33,7 @@ return [
         ['rooms',     'Room requests',  'door-open',    'main'],
     ],
 
-    // ---- Staff layout (left sidebar) ----
+    // ---- Staff layouts ----
     'faculty' => [
         ['dashboard',    'Dashboard',         'grid-1x2'],
         ['timetable',    'My schedule',       'calendar3'],

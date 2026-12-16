@@ -75,7 +75,6 @@
   --sp-radius-lg: 1rem;        /* student cards (16px) */
   --sp-radius-sm: 0.5rem;      /* buttons, inputs (8px) */
   --sp-tap: 2.75rem;           /* 44px: minimum height of buttons and links */
-  --sp-sidebar-w: 15.625rem;   /* 250px */
   --sp-header-photo-opacity: 0.75; /* campus photo in the header */
 
   /* Bootstrap follows our tokens */

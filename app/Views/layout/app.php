@@ -6,8 +6,9 @@
  *   - charcoal header: logo, SPACE, panel name, bell, user
  *   - campus photo inside the header, fading out at the bottom and to the left
  *   - woven stripe under the header
- *   - STUDENT layout (student, mayor): white tab bar + centred page
- *   - STAFF layout (faculty, adviser, program head, admin): left sidebar
+ *   - white top menu for every role (Dec 16): Home/Dashboard + one dropdown per group (menus: nav.php)
+ *   - STUDENT layout (student, mayor): bigger header + centred page
+ *   - STAFF layout (faculty, adviser, program head, admin): full-width page
  *
  * PageController renders a page file (app/Views/pages/<area>/<page>.php),
  * puts its HTML in $content and calls this layout with:
@@ -71,25 +72,30 @@ $items = static function (string $a, ?string $place = null) use ($menu, $pageExi
 };
 $isCurrent = static fn (string $a, string $p): bool => $a === $area && $p === $page;
 
+// Top menu for every role (Dec 16): one Home link + one dropdown per group.
+//   Student/mayor: Home · Mayor ▾ (mayors only) · Student ▾ · More ▾
+//   Staff:         Dashboard · <role> ▾ · More ▾
+// A group entry = [label, [[area, page, label, icon], ...]]; empty groups are left out.
+$navGroup = static function (string $a, array $list): array {
+    return array_values(array_map(static fn ($i) => [$a, $i[0], $i[1], $i[2] ?? 'circle'],
+        array_filter($list, static fn ($i) => $i[0] !== 'dashboard' && ($i[3] ?? 'main') !== 'hidden')));
+};
+$homeArea  = $isStudentLayout ? 'student' : $roleArea;
+$navHome   = $pageExists($homeArea, 'dashboard')
+    ? [$homeArea, 'dashboard', $isStudentLayout ? 'Home' : 'Dashboard'] : null;
+$navGroups = [];
 if ($isStudentLayout) {
-    // Main tabs: the mayor's own pages first (if mayor), then the student pages.
-    $mainTabs = [];
-    if (in_array('MAYOR', $user->roleCodes(), true)) { // a mayor is also a student: one tab bar for both
-        foreach ($items('mayor') as $i) { $mainTabs[] = ['mayor', $i]; }
+    if (in_array('MAYOR', $user->roleCodes(), true)) { // a mayor is also a student: one bar for both
+        // The mayor's dashboard is "Join requests", so it stays inside the Mayor group.
+        $mayorItems = array_map(static fn ($i) => ['mayor', $i[0], $i[1], $i[2] ?? 'circle'], $items('mayor'));
+        $navGroups[] = ['Mayor', $mayorItems];
     }
-    foreach ($items('student', 'main') as $i) { $mainTabs[] = ['student', $i]; }
-    $moreLinks = [];
-    foreach ($items('student', 'more') as $i) { $moreLinks[] = ['student', $i]; }
-    foreach ($items('app', 'more') as $i)     { $moreLinks[] = ['app', $i]; }
+    $navGroups[] = ['Student', $navGroup('student', $items('student'))];
 } else {
-    $sideGroups = [];
-    if ($items($roleArea)) {
-        $sideGroups[] = [$roleArea, $roleLabel, $items($roleArea)];
-    }
-    if ($items('app', 'more')) {
-        $sideGroups[] = ['app', 'Everyone', $items('app', 'more')];
-    }
+    $navGroups[] = [$roleLabel, $navGroup($roleArea, $items($roleArea))];
 }
+$navGroups[] = ['More', $navGroup('app', $items('app', 'more'))];
+$navGroups   = array_values(array_filter($navGroups, static fn ($g) => $g[1] !== []));
 
 // Page title for the browser tab = the menu label of this page.
 $title = ucwords(str_replace('-', ' ', $page === 'dashboard' ? $area : $page));
@@ -165,12 +171,6 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
         <div class="sp-header-photo" style="background-image: url('<?= e($asset($photoFile)) ?>')" aria-hidden="true"></div>
     <?php endif; ?>
     <div class="sp-header-inner">
-        <?php if (!$isStudentLayout): ?>
-        <button class="sp-head-btn sp-menu-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sp-nav" aria-controls="sp-nav" aria-label="Open menu">
-            <i class="bi bi-list" aria-hidden="true"></i>
-        </button>
-        <?php endif; ?>
-
         <a class="sp-brand" href="<?= e($homeUrl) ?>">
             <?php if ($logoFile): ?>
                 <img class="sp-logo" src="<?= e($asset($logoFile)) ?>" alt="IT Program, FaCET DOrSU logo">
@@ -253,63 +253,32 @@ $pageJs = "js/pages/$area-$page.js";          // optional script for this page
 </header>
 <div class="sp-stripe" aria-hidden="true"></div>
 
-<?php if ($isStudentLayout && ($mainTabs || $moreLinks)): ?>
-<!-- ================= Student tabs ================= -->
+<?php if ($navHome || $navGroups): ?>
+<!-- ================= Top menu (every role): Home + one dropdown per group ================= -->
 <div class="sp-tabs">
-    <div class="sp-tabs-inner">
-        <nav class="sp-tabs-main" aria-label="Main">
-            <?php foreach ($mainTabs as [$a, [$p, $label]]): ?>
-                <a href="<?= e($pageUrl($a, $p)) ?>" <?= $isCurrent($a, $p) ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
-            <?php endforeach; ?>
-        </nav>
-        <?php if ($moreLinks): ?>
-        <nav class="sp-tabs-more" aria-label="More pages">
-            <?php foreach ($moreLinks as [$a, [$p, $label]]): ?>
-                <a href="<?= e($pageUrl($a, $p)) ?>" <?= $isCurrent($a, $p) ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
-            <?php endforeach; ?>
-        </nav>
+    <nav class="sp-tabs-inner" aria-label="Main">
+        <?php if ($navHome): [$a, $p, $label] = $navHome; ?>
+            <a class="sp-tab" href="<?= e($pageUrl($a, $p)) ?>" <?= $isCurrent($a, $p) ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
         <?php endif; ?>
-    </div>
+        <?php foreach ($navGroups as $g => [$groupLabel, $groupItems]):
+            $here = null;
+            foreach ($groupItems as [$a, $p, $label]) { if ($isCurrent($a, $p)) { $here = $label; } } ?>
+            <div class="dropdown">
+                <button class="sp-tab dropdown-toggle<?= $here !== null ? ' is-current' : '' ?>" type="button" id="sp-menu-<?= $g ?>"
+                        data-bs-toggle="dropdown" aria-expanded="false"
+                        <?= $here !== null ? 'aria-label="' . e($groupLabel . ' menu, now on ' . $here) . '"' : '' ?>><?= e($groupLabel) ?></button>
+                <ul class="dropdown-menu sp-tab-menu" aria-labelledby="sp-menu-<?= $g ?>">
+                    <?php foreach ($groupItems as [$a, $p, $label, $icon]): ?>
+                        <li><a class="dropdown-item<?= $isCurrent($a, $p) ? ' active' : '' ?>" href="<?= e($pageUrl($a, $p)) ?>" <?= $isCurrent($a, $p) ? 'aria-current="page"' : '' ?>><i class="bi bi-<?= e($icon) ?>" aria-hidden="true"></i><?= e($label) ?></a></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endforeach; ?>
+    </nav>
 </div>
 <?php endif; ?>
 
 <div class="sp-body">
-    <?php if (!$isStudentLayout): ?>
-    <!-- ================= Staff sidebar (drawer on phones) ================= -->
-    <aside class="sp-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sp-nav" aria-label="Menu">
-        <div class="offcanvas-header d-lg-none">
-            <span class="sp-offcanvas-brand"><span class="sp-display fs-5">S.P.A.C.E</span><span class="sp-brand-meaning"><span class="sp-ini">S</span>cheduling <span class="sp-ini">P</span>latform for <span class="sp-ini">A</span>cademic <span class="sp-ini">C</span>lasses and <span class="sp-ini">E</span>vents</span></span>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sp-nav" aria-label="Close menu"></button>
-        </div>
-        <div class="offcanvas-body">
-            <?php foreach ($sideGroups as [$a, $groupLabel, $groupItems]): ?>
-                <p class="sp-nav-label"><?= e($groupLabel) ?></p>
-                <nav aria-label="<?= e($groupLabel) ?> menu">
-                    <ul class="sp-nav">
-                        <?php foreach ($groupItems as [$p, $label, $icon]): ?>
-                            <li><a href="<?= e($pageUrl($a, $p)) ?>" <?= $isCurrent($a, $p) ? 'aria-current="page"' : '' ?>><i class="bi bi-<?= e($icon) ?>" aria-hidden="true"></i><?= e($label) ?></a></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </nav>
-            <?php endforeach; ?>
-            <?php if (!$sideGroups): ?>
-                <p class="sp-nav-label">Pages for this role are coming soon.</p>
-            <?php endif; ?>
-
-            <ul class="sp-nav sp-nav-foot">
-                <li><a href="<?= e($settingsUrl) ?>"><i class="bi bi-gear" aria-hidden="true"></i>Account settings</a></li>
-                <li>
-                    <form method="post" action="<?= e(url('/logout')) ?>">
-                        <?= Csrf::field() ?>
-                        <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Log out</button>
-                    </form>
-                </li>
-            </ul>
-        </div>
-    </aside>
-    <?php endif; ?>
-
-    <!-- ================= Page ================= -->
     <main id="main" class="sp-main" tabindex="-1">
         <?php foreach ($flash as $type => $messages): foreach ((array) $messages as $m): ?>
             <?php $kind = ['error' => 'danger', 'success' => 'success', 'warning' => 'warning'][$type] ?? 'info'; ?>
